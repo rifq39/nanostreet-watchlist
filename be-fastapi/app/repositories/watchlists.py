@@ -1,10 +1,10 @@
 import sqlite3
-from datetime import datetime, timezone
 from typing import List, Optional
 
 from app.models.asset import Asset, AssetType
 from app.models.watchlist import Watchlist, WatchlistItem
 from app.repositories.sqlite import get_connection
+from app.utils import utc_now_iso
 
 
 def _row_to_watchlist(row) -> Watchlist:
@@ -32,7 +32,7 @@ def _row_to_item(row) -> WatchlistItem:
 
 class WatchlistRepository:
     def create(self, name: str) -> Watchlist:
-        now = datetime.now(timezone.utc).isoformat()
+        now = utc_now_iso()
         with get_connection() as connection:
             cursor = connection.execute(
                 """
@@ -68,7 +68,7 @@ class WatchlistRepository:
         return _row_to_watchlist(row) if row else None
 
     def update(self, watchlist_id: int, name: str) -> Optional[Watchlist]:
-        now = datetime.now(timezone.utc).isoformat()
+        now = utc_now_iso()
         with get_connection() as connection:
             cursor = connection.execute(
                 """
@@ -122,7 +122,7 @@ class WatchlistRepository:
         return _row_to_item(row) if row else None
 
     def add_item(self, watchlist_id: int, asset: Asset) -> WatchlistItem:
-        now = datetime.now(timezone.utc).isoformat()
+        now = utc_now_iso()
         with get_connection() as connection:
             next_position = connection.execute(
                 """
@@ -169,7 +169,7 @@ class WatchlistRepository:
         return _row_to_item(row)
 
     def delete_item(self, watchlist_id: int, asset_id: str) -> bool:
-        now = datetime.now(timezone.utc).isoformat()
+        now = utc_now_iso()
         with get_connection() as connection:
             cursor = connection.execute(
                 """
@@ -204,7 +204,7 @@ class WatchlistRepository:
 
     def reorder_items(self, watchlist_id: int, asset_ids: List[str]) -> bool:
         """Save a new order. Returns False if asset_ids no longer match the saved items."""
-        now = datetime.now(timezone.utc).isoformat()
+        now = utc_now_iso()
         with get_connection() as connection:
             # Lock writes so no item is added or removed between the check and the update.
             connection.execute("BEGIN IMMEDIATE")

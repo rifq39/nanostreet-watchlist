@@ -1,6 +1,7 @@
 from pathlib import Path
 
-from app.repositories.sqlite import MIGRATIONS_DIR, get_connection, init_db
+from app.constants import MIGRATIONS_DIR
+from app.repositories.sqlite import get_connection, init_db
 
 
 def expected_versions() -> list[str]:

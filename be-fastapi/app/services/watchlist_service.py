@@ -2,7 +2,7 @@ from typing import List
 
 from fastapi import HTTPException
 
-from app.models.asset import Asset, AssetType, make_asset_id
+from app.models.asset import Asset, AssetType
 from app.models.watchlist import (
     Watchlist,
     WatchlistCreate,
@@ -15,7 +15,7 @@ from app.repositories.coingecko import CoinGeckoClient
 from app.repositories.http import UpstreamError
 from app.repositories.watchlists import WatchlistRepository
 from app.repositories.yahoo import YahooClient
-from app.services.asset_id import parse_asset_id
+from app.utils import make_asset_id, parse_asset_id
 
 
 class WatchlistService:

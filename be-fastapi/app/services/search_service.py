@@ -1,3 +1,4 @@
+from app.constants import DEFAULT_NEWS_COUNT, DEFAULT_QUOTES_COUNT
 from app.models.search import ProviderError, SearchResponse
 from app.repositories.coingecko import CoinGeckoClient
 from app.repositories.http import UpstreamError
@@ -12,8 +13,8 @@ class SearchService:
     def search(
         self,
         query: str,
-        quotes_count: int = 10,
-        news_count: int = 0,
+        quotes_count: int = DEFAULT_QUOTES_COUNT,
+        news_count: int = DEFAULT_NEWS_COUNT,
     ) -> SearchResponse:
         results = []
         errors: list[ProviderError] = []

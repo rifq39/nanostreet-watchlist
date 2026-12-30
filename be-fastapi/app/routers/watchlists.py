@@ -1,14 +1,17 @@
-from fastapi import APIRouter, Depends, status
+from fastapi import APIRouter, Depends, Query, status
 
-from app.deps import get_watchlist_service
+from app.constants import DEFAULT_VS_CURRENCY
+from app.deps import get_watchlist_detail_service, get_watchlist_service
 from app.models.watchlist import (
     Watchlist,
     WatchlistCreate,
+    WatchlistDetail,
     WatchlistItem,
     WatchlistItemCreate,
     WatchlistItemsOrder,
     WatchlistUpdate,
 )
+from app.services.watchlist_detail_service import WatchlistDetailService
 from app.services.watchlist_service import WatchlistService
 
 router = APIRouter(tags=["watchlists"])
@@ -27,6 +30,15 @@ def list_watchlists(
     service: WatchlistService = Depends(get_watchlist_service),
 ) -> list[Watchlist]:
     return service.list()
+
+
+@router.get("/watchlists/{watchlist_id}", response_model=WatchlistDetail)
+def get_watchlist(
+    watchlist_id: int,
+    vs_currency: str = Query(DEFAULT_VS_CURRENCY, min_length=1, description="Currency for crypto prices"),
+    service: WatchlistDetailService = Depends(get_watchlist_detail_service),
+) -> WatchlistDetail:
+    return service.get_detail(watchlist_id, vs_currency=vs_currency)
 
 
 @router.patch("/watchlists/{watchlist_id}", response_model=Watchlist)

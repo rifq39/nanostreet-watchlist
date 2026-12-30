@@ -16,7 +16,3 @@ class Asset(BaseModel):
     name: str
     provider_id: str = Field(description="Yahoo symbol or CoinGecko coin id")
     exchange: Optional[str] = None
-
-
-def make_asset_id(asset_type: AssetType, provider_id: str) -> str:
-    return f"{asset_type.value}:{provider_id}"

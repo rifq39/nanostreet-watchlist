@@ -1,7 +1,7 @@
 from app.repositories.coingecko import CoinGeckoClient
 from app.repositories.yahoo import YahooClient
 from app.services.search_service import SearchService
-from app.services.symbols import to_display_symbol, yahoo_query_variants
+from app.utils import to_display_symbol, yahoo_query_variants
 from tests.conftest import load_fixture
 
 

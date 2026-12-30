@@ -1,11 +1,16 @@
 from typing import Any, Optional
 
 from app.config import settings
-from app.models.asset import Asset, AssetType, make_asset_id
+from app.constants import (
+    DEFAULT_INTERVAL,
+    DEFAULT_NEWS_COUNT,
+    DEFAULT_QUOTES_COUNT,
+    DEFAULT_RANGE,
+    STOCK_QUOTE_TYPES,
+)
+from app.models.asset import Asset, AssetType
 from app.repositories.http import UpstreamError, get_json
-from app.services.symbols import to_display_symbol, to_yahoo_symbol, yahoo_query_variants
-
-STOCK_QUOTE_TYPES = {"EQUITY", "ETF"}
+from app.utils import make_asset_id, to_display_symbol, to_yahoo_symbol, yahoo_query_variants
 
 
 class YahooClient:
@@ -15,8 +20,8 @@ class YahooClient:
     def search(
         self,
         query: str,
-        quotes_count: int = 10,
-        news_count: int = 0,
+        quotes_count: int = DEFAULT_QUOTES_COUNT,
+        news_count: int = DEFAULT_NEWS_COUNT,
     ) -> list[Asset]:
         assets: list[Asset] = []
         seen: set[str] = set()
@@ -66,8 +71,8 @@ class YahooClient:
     def get_chart(
         self,
         provider_id: str,
-        interval: str = "1d",
-        range_: str = "5d",
+        interval: str = DEFAULT_INTERVAL,
+        range_: str = DEFAULT_RANGE,
     ) -> dict[str, Any]:
         symbol = to_yahoo_symbol(provider_id)
         payload = get_json(

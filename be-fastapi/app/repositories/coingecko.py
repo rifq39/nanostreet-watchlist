@@ -1,8 +1,10 @@
 from typing import Any, Optional
 
 from app.config import settings
-from app.models.asset import Asset, AssetType, make_asset_id
+from app.constants import DEFAULT_DAYS, DEFAULT_VS_CURRENCY
+from app.models.asset import Asset, AssetType
 from app.repositories.http import UpstreamError, get_json
+from app.utils import make_asset_id
 
 
 class CoinGeckoClient:
@@ -47,8 +49,8 @@ class CoinGeckoClient:
     def get_market_chart(
         self,
         coin_id: str,
-        vs_currency: str = "usd",
-        days: int = 2,
+        vs_currency: str = DEFAULT_VS_CURRENCY,
+        days: int = DEFAULT_DAYS,
     ) -> dict[str, Any]:
         try:
             return get_json(

@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
 from app.repositories.sqlite import init_db
-from app.routers import health, quotes, search, watchlists
+from app.routers import health, search, watchlists
 
 
 @asynccontextmanager
@@ -32,5 +32,4 @@ app.add_middleware(
 
 app.include_router(health.router)
 app.include_router(search.router)
-app.include_router(quotes.router)
 app.include_router(watchlists.router)

@@ -1,14 +1,19 @@
+from typing import Optional
+
 from pydantic import BaseModel, Field
 
+from app.constants import WATCHLIST_NAME_MAX_LENGTH
 from app.models.asset import AssetType
+from app.models.quote import Quote
+from app.models.search import ProviderError
 
 
 class WatchlistCreate(BaseModel):
-    name: str = Field(..., min_length=1, max_length=80)
+    name: str = Field(..., min_length=1, max_length=WATCHLIST_NAME_MAX_LENGTH)
 
 
 class WatchlistUpdate(BaseModel):
-    name: str = Field(..., min_length=1, max_length=80)
+    name: str = Field(..., min_length=1, max_length=WATCHLIST_NAME_MAX_LENGTH)
 
 
 class Watchlist(BaseModel):
@@ -45,3 +50,13 @@ class WatchlistItemsOrder(BaseModel):
         description="Every asset id on the watchlist, in the new order",
         examples=[["crypto:ethereum", "stock:BRK-B"]],
     )
+
+
+class WatchlistDetailItem(WatchlistItem, Quote):
+    error: Optional[ProviderError] = Field(
+        default=None, description="Why prices are missing when the provider call failed"
+    )
+
+
+class WatchlistDetail(Watchlist):
+    items: list[WatchlistDetailItem]

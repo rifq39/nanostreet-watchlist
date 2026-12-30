@@ -1,7 +1,7 @@
 import pytest
 
 from app.repositories.http import UpstreamError
-from app.services.symbols import to_display_symbol, to_yahoo_symbol
+from app.utils import to_display_symbol, to_yahoo_symbol
 from tests.conftest import load_fixture
 
 

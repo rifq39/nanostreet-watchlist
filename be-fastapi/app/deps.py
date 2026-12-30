@@ -3,6 +3,7 @@ from app.repositories.watchlists import WatchlistRepository
 from app.repositories.yahoo import YahooClient
 from app.services.quote_service import QuoteService
 from app.services.search_service import SearchService
+from app.services.watchlist_detail_service import WatchlistDetailService
 from app.services.watchlist_service import WatchlistService
 
 
@@ -32,3 +33,7 @@ def get_watchlist_service() -> WatchlistService:
         get_yahoo_client(),
         get_coingecko_client(),
     )
+
+
+def get_watchlist_detail_service() -> WatchlistDetailService:
+    return WatchlistDetailService(get_watchlist_repository(), get_quote_service())

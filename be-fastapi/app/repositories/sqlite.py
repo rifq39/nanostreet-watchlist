@@ -1,10 +1,9 @@
 import sqlite3
-from datetime import datetime, timezone
 from pathlib import Path
 
 from app.config import settings
-
-MIGRATIONS_DIR = Path(__file__).resolve().parents[2] / "migrations"
+from app.constants import MIGRATIONS_DIR
+from app.utils import utc_now_iso
 
 
 def get_connection(database_path: str | None = None) -> sqlite3.Connection:
@@ -41,6 +40,6 @@ def apply_migrations(connection: sqlite3.Connection) -> None:
         connection.executescript(path.read_text())
         connection.execute(
             "INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)",
-            (version, datetime.now(timezone.utc).isoformat()),
+            (version, utc_now_iso()),
         )
     connection.commit()
