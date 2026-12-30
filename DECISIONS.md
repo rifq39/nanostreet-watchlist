@@ -2,30 +2,32 @@
 
 ## What identifies an asset
 
-I identify an asset as `{type}:{provider_id}`. For stocks the provider id is the Yahoo symbol, like `stock:BRK-B` or `stock:ETH`. For crypto it is the CoinGecko id, like `crypto:ethereum`. I keep a separate display symbol, so the user can still see `BRK.B` even though Yahoo wants `BRK-B`.
-
-I did not use the ticker alone. ETH the coin and ETH the stock can share the same letters, but they are not the same thing. CoinGecko ids are also safer if a coin ticker gets reused.
-
-Watchlist ids are separate. Those are integers from SQLite, because the backend creates them. They are not Yahoo or CoinGecko ids.
+An asset id is `{type}:{provider_id}`, like `stock:BRK-B` or `crypto:ethereum`. Stocks use the Yahoo symbol and crypto uses the CoinGecko id. A ticker alone is not unique, since ETH is both a coin and an ETF, and several coins can share a ticker. The symbol shown to the user is stored separately, so `BRK-B` on Yahoo appears as `BRK.B`. Watchlists use integer ids because the backend creates them.
 
 ## Daily change
 
-For stocks I take the latest price from Yahoo `regularMarketPrice`, dated with `regularMarketTime`. The previous price is the last finished regular-session close before that date. Daily change is `(latest - previous) / previous * 100`. I do not use `chartPreviousClose`. On the AAPL chart I captured, that number was the close at the start of the 5-day range, not yesterday.
+Daily change is `(latest - previous) / previous * 100`. Only the backend calculates it.
 
-Crypto has no market close on CoinGecko. I use the last `market_chart` price as latest, and the point closest to 24 hours earlier as previous. The percent formula is the same.
+- **Stocks:** the latest regular-session price compared with the close of the previous trading session. I read that close from Yahoo's daily bars, because `chartPreviousClose` is the close before the whole chart range.
+- **Crypto:** the latest price compared with the price about 24 hours earlier, since crypto has no market close. For one coin I take the closest `market_chart` point within 2 hours of that mark. For several coins I derive it from the 24h percentage in `/coins/markets`.
 
-This can still confuse someone. A stock “day” follows the last regular session, so a Monday morning price is compared with Friday. Crypto never closes, so a 24-hour move is not the same as a calendar day. Sorting by daily change mixes these two kinds of move. Assets with no daily change go last, because they can't be ranked. After hours the stock price can sit still while the coin keeps moving. If a price is missing I leave it empty. I do not turn it into `0`.
+This can mislead in a few ways. On a weekend a stock still shows Friday's move, and on Monday it is compared with Friday. After-hours trading is left out. Sorting by daily change mixes these two definitions, so each card says which one it uses. Assets with no daily change go last because they can't be ranked. A missing price stays `null` and is never shown as 0.
 
-## E2
+## Upstream load (E2)
 
-I did not do E2, so I have no upstream request counts.
+With 20 stocks and 10 coins, the first open made **2** upstream requests and an immediate second open made **0**. I measured this on the real providers with `make -C be-fastapi measure`. One Yahoo `/v7/finance/spark` call covers 20 stocks and one CoinGecko `/coins/markets` call covers the coins. Prices are cached for 60 seconds, and failures are not cached. If a batch endpoint is unavailable, I fall back to one request per asset.
+
+## Other choices
+
+- **Safe reorder (E1):** a reorder must contain exactly the saved assets. Otherwise the backend returns 409 and the app reloads the list.
+- **Pagination:** list endpoints accept `limit`, and the app loads 10 at a time with `useInfiniteQuery`. Without `limit` everything is returned. When some items are not loaded yet, the backend does the sorting.
+- **App structure:** models come from the generated OpenAPI types, so I don't keep a second copy. Each use case is one file with its own TanStack Query hook and key. The mapper only adds what the screen needs for missing data.
+- **Setup:** the backend runs in Docker, each project has a Makefile, and provider options such as `vs_currency` are query params with defaults.
 
 ## One thing AI got wrong
 
-I used AI, and it assumed searching Yahoo for `BRK.B` would return Berkshire class B. When I called the real API, the results were options and a YieldMax ETF, not `BRK-B`. The chart call for `BRK.B` also failed. I only noticed after checking the live responses and saving them as fixtures. Search now also tries the hyphen form, and the app still shows `BRK.B`.
+The AI added a separate `/quotes` endpoint for prices. I noticed it while reviewing the routers and couldn't find it in the requirements. The watchlist detail endpoint already returns prices and daily change, so I removed `/quotes` and kept `QuoteService` for the calculation.
 
 ## Skipped, and next
 
-All the core backend and app requirements are done. I also did E1: a reorder must list exactly the assets that are saved, or the backend rejects it. I skipped E2.
-
-Next I would add a short price cache and measure the upstream requests for E2. CoinGecko rate-limited me while I was testing, and each search page calls both providers again. I would also check the app on real iOS and Android devices, because I tested it in the browser.
+I finished all core and extended requirements. I skipped drag-and-drop reordering in favor of up and down buttons, and I only tested the app in the browser. Next I would test on real iOS and Android devices, show the price timestamps in the app, and detect conflicts when another phone only changed the order.
