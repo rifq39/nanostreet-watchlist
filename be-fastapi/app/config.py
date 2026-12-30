@@ -6,7 +6,7 @@ class Settings(BaseSettings):
 
     yahoo_base_url: str = "https://query1.finance.yahoo.com"
     coingecko_base_url: str = "https://api.coingecko.com/api/v3"
-    database_path: str = "watchlist.db"
+    database_path: str = "nanostreet.db"
     cors_origins: str = "*"
 
     http_timeout_seconds: float = 10.0

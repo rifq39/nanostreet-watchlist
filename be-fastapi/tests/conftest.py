@@ -5,7 +5,9 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
+from app.config import settings
 from app.main import app
+from app.repositories.sqlite import init_db
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures"
 
@@ -15,5 +17,9 @@ def load_fixture(name: str) -> Any:
 
 
 @pytest.fixture
-def client():
-    return TestClient(app)
+def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
+    db_path = tmp_path / "nanostreet.db"
+    monkeypatch.setattr(settings, "database_path", str(db_path))
+    init_db(str(db_path))
+    with TestClient(app) as test_client:
+        yield test_client

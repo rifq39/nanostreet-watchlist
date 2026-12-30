@@ -9,12 +9,28 @@ services:
     environment:
       YAHOO_BASE_URL: ${YAHOO_BASE_URL:-https://query1.finance.yahoo.com}
       COINGECKO_BASE_URL: ${COINGECKO_BASE_URL:-https://api.coingecko.com/api/v3}
-      DATABASE_PATH: /data/watchlist.db
+      DATABASE_PATH: /data/${DATABASE_FILE:-nanostreet.db}
       CORS_ORIGINS: ${CORS_ORIGINS:-*}
       HTTP_TIMEOUT_SECONDS: ${HTTP_TIMEOUT_SECONDS:-10}
       HTTP_USER_AGENT: ${HTTP_USER_AGENT:-Mozilla/5.0 (compatible; NanoStreetWatchlist/0.1)}
     volumes:
-      - watchlist-data:/data
+      - nanostreet-data:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+  sqlite-web:
+    image: ghcr.io/coleifer/sqlite-web:latest
+    ports:
+      - "${SQLITE_WEB_PORT:-8083}:8080"
+    volumes:
+      - nanostreet-data:/data
+    command: ["${DATABASE_FILE:-nanostreet.db}"]
+    depends_on:
+      backend:
+        condition: service_healthy
 
 volumes:
-  watchlist-data:
+  nanostreet-data:
