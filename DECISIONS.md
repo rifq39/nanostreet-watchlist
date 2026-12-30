@@ -22,6 +22,7 @@ With 20 stocks and 10 coins, the first open made **2** upstream requests and an 
 - **Safe reorder (E1):** a reorder must contain exactly the saved assets. Otherwise the backend returns 409 and the app reloads the list.
 - **Pagination:** list endpoints accept `limit`, and the app loads 10 at a time with `useInfiniteQuery`. Without `limit` everything is returned. When some items are not loaded yet, the backend does the sorting.
 - **App structure:** models come from the generated OpenAPI types, so I don't keep a second copy. Each use case is one file with its own TanStack Query hook and key. The mapper only adds what the screen needs for missing data.
+- **Yahoo search:** Yahoo sometimes returns an empty result with no error, so I retry an empty search once.
 - **Setup:** the backend runs in Docker, each project has a Makefile, and provider options such as `vs_currency` are query params with defaults.
 
 ## One thing AI got wrong
@@ -30,4 +31,4 @@ The AI added a separate `/quotes` endpoint for prices. I noticed it while review
 
 ## Skipped, and next
 
-I finished all core and extended requirements. I skipped drag-and-drop reordering in favor of up and down buttons, and I only tested the app in the browser. Next I would test on real iOS and Android devices, show the price timestamps in the app, and detect conflicts when another phone only changed the order.
+I finished all core and extended requirements. I skipped drag-and-drop reordering in favor of up and down buttons, and I only tested the app in the browser and the iOS simulator. Next I would test on real iOS and Android devices, show the price timestamps in the app, and detect conflicts when another phone only changed the order.
