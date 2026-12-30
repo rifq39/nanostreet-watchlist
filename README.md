@@ -18,23 +18,25 @@ No API keys are needed. Each command below starts from the repository root.
 ## Run the backend
 
 ```sh
+cp be-fastapi/.env.example be-fastapi/.env
 make -C be-fastapi backend
 ```
 
-This builds the image and runs the API on http://localhost:8000. The database is created on startup. Interactive API docs are at http://localhost:8000/docs.
+The first command creates your local settings. The second builds the image and runs the API on http://localhost:8000. The database is created on startup. Interactive API docs are at http://localhost:8000/docs.
 
 ## Run the app
 
 Keep the backend running and open a second terminal.
 
 ```sh
+cp app-expo/.env.example app-expo/.env
 make -C app-expo install
 make -C app-expo web
 ```
 
 `make web` opens the app in a browser. You can also use `make -C app-expo ios`, `make -C app-expo android`, or `make -C app-expo start` for Expo Go.
 
-The app calls http://localhost:8000 by default. For the Android emulator or a real phone, copy `app-expo/.env.example` to `app-expo/.env` and set `EXPO_PUBLIC_API_URL` before starting the app.
+The app calls http://localhost:8000 by default. For the Android emulator or a real phone, change `EXPO_PUBLIC_API_URL` in `app-expo/.env` before starting the app. Use `http://10.0.2.2:8000` for the Android emulator or `http://<your-computer-ip>:8000` for a real phone.
 
 ## Run the tests
 
@@ -60,7 +62,7 @@ This exports the schema to `be-fastapi/openapi.json` and regenerates the TypeScr
 
 ## Configuration
 
-Pass these in front of the backend command, for example `BACKEND_PORT=8001 make -C be-fastapi backend`.
+Change these in `be-fastapi/.env` and restart the backend. You can also pass one in front of the backend command, which overrides the file, for example `BACKEND_PORT=8001 make -C be-fastapi backend`.
 
 | Variable | Default |
 | --- | --- |

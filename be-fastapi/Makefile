@@ -1,15 +1,13 @@
-BACKEND_PORT ?= 8000
-SQLITE_WEB_PORT ?= 8083
-DATABASE_FILE ?= nanostreet.db
+# Ports come from .env or the environment. Docker Compose has the defaults.
 DATABASE_PATH ?= /data/nanostreet.db
 
 .PHONY: backend test test-backend up down db db-gui db-migrate db-reset db-shell openapi measure
 
 backend:
-	BACKEND_PORT=$(BACKEND_PORT) docker compose up --build backend
+	docker compose up --build backend
 
 up:
-	BACKEND_PORT=$(BACKEND_PORT) SQLITE_WEB_PORT=$(SQLITE_WEB_PORT) docker compose up --build
+	docker compose up --build
 
 down:
 	docker compose down
@@ -17,14 +15,14 @@ down:
 db: db-gui
 
 db-gui:
-	SQLITE_WEB_PORT=$(SQLITE_WEB_PORT) docker compose up -d sqlite-web
+	docker compose up -d sqlite-web
 
 db-migrate:
 	docker compose exec -T backend python -c "from app.repositories.sqlite import init_db; init_db()"
 
 db-reset:
 	docker compose down -v
-	BACKEND_PORT=$(BACKEND_PORT) SQLITE_WEB_PORT=$(SQLITE_WEB_PORT) docker compose up -d --build
+	docker compose up -d --build
 
 db-shell:
 	docker compose exec -T backend python -c 'import sqlite3; con = sqlite3.connect("$(DATABASE_PATH)"); print("\n\n".join(row[0] for row in con.execute("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL ORDER BY name")))'
