@@ -6,6 +6,7 @@ from app.models.watchlist import (
     WatchlistCreate,
     WatchlistItem,
     WatchlistItemCreate,
+    WatchlistItemsOrder,
     WatchlistUpdate,
 )
 from app.services.watchlist_service import WatchlistService
@@ -64,6 +65,15 @@ def list_watchlist_items(
     service: WatchlistService = Depends(get_watchlist_service),
 ) -> list[WatchlistItem]:
     return service.list_items(watchlist_id)
+
+
+@router.put("/watchlists/{watchlist_id}/items/order", response_model=list[WatchlistItem])
+def reorder_watchlist_items(
+    watchlist_id: int,
+    payload: WatchlistItemsOrder,
+    service: WatchlistService = Depends(get_watchlist_service),
+) -> list[WatchlistItem]:
+    return service.reorder_items(watchlist_id, payload)
 
 
 @router.delete(

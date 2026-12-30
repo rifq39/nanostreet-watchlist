@@ -8,6 +8,7 @@ from app.models.watchlist import (
     WatchlistCreate,
     WatchlistItem,
     WatchlistItemCreate,
+    WatchlistItemsOrder,
     WatchlistUpdate,
 )
 from app.repositories.coingecko import CoinGeckoClient
@@ -54,6 +55,23 @@ class WatchlistService:
     def list_items(self, watchlist_id: int) -> List[WatchlistItem]:
         if self.repository.get(watchlist_id) is None:
             raise HTTPException(status_code=404, detail="Watchlist not found")
+        return self.repository.list_items(watchlist_id)
+
+    def reorder_items(
+        self, watchlist_id: int, payload: WatchlistItemsOrder
+    ) -> List[WatchlistItem]:
+        if self.repository.get(watchlist_id) is None:
+            raise HTTPException(status_code=404, detail="Watchlist not found")
+
+        asset_ids = [make_asset_id(*parse_asset_id(raw)) for raw in payload.asset_ids]
+        if len(set(asset_ids)) != len(asset_ids):
+            raise HTTPException(status_code=422, detail="Asset ids must not repeat")
+
+        if not self.repository.reorder_items(watchlist_id, asset_ids):
+            raise HTTPException(
+                status_code=409,
+                detail="Order must include every asset on this watchlist and nothing else",
+            )
         return self.repository.list_items(watchlist_id)
 
     def remove_item(self, watchlist_id: int, asset_id: str) -> None:

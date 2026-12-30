@@ -38,3 +38,10 @@ class WatchlistItem(BaseModel):
     position: int
     created_at: str
 
+
+class WatchlistItemsOrder(BaseModel):
+    asset_ids: list[str] = Field(
+        ...,
+        description="Every asset id on the watchlist, in the new order",
+        examples=[["crypto:ethereum", "stock:BRK-B"]],
+    )
