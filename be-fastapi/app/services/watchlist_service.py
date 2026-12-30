@@ -76,7 +76,7 @@ class WatchlistService:
         if not self.repository.reorder_items(watchlist_id, asset_ids):
             raise HTTPException(
                 status_code=409,
-                detail="Order must include every asset on this watchlist and nothing else",
+                detail="This watchlist changed. Check the latest list and try again",
             )
         return self.repository.list_items(watchlist_id)
 

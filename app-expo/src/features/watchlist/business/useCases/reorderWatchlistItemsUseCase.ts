@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { HttpError } from '@/infrastructure/http/client';
 import { watchlistApi } from '../../service/watchlistApi';
 import type { WatchlistItem } from '../models';
 import type { WatchlistDetailPages } from './getWatchlistUseCase';
@@ -23,11 +24,15 @@ export function useReorderWatchlistItems(id: number) {
     mutationKey: watchlistKeys.reorderItems,
     mutationFn: async (assetIds: string[]) => {
       const pages = cachedPages();
-      if (pages?.[pages.length - 1].next_offset == null) return watchlistApi.reorderItems(id, assetIds);
+      const last = pages?.[pages.length - 1];
+      if (last?.next_offset == null) return watchlistApi.reorderItems(id, assetIds);
       // The backend needs every id, so add the ones on pages that are not loaded.
-      const saved = await watchlistApi.listItems(id);
-      const rest = saved.map((item) => item.asset_id).filter((assetId) => !assetIds.includes(assetId));
-      return watchlistApi.reorderItems(id, [...assetIds, ...rest]);
+      const saved = (await watchlistApi.listItems(id)).map((item) => item.asset_id);
+      const loaded = saved.slice(0, assetIds.length);
+      if (saved.length !== last.total || loaded.some((assetId) => !assetIds.includes(assetId))) {
+        throw new HttpError('This watchlist changed on another device', 409);
+      }
+      return watchlistApi.reorderItems(id, [...assetIds, ...saved.slice(assetIds.length)]);
     },
     // Move the item right away, and put it back if saving fails.
     onMutate: async (assetIds) => {
@@ -35,8 +40,12 @@ export function useReorderWatchlistItems(id: number) {
       await updateDetailCache((items) => inOrder(items, assetIds));
       return { previous };
     },
-    onError: (_, __, context) => {
-      if (context) return updateDetailCache((items) => inOrder(items, context.previous));
+    onError: async (error, _, context) => {
+      if (context) await updateDetailCache((items) => inOrder(items, context.previous));
+      // Another device edited this watchlist, so show its current state.
+      if (error instanceof HttpError && error.status === 409) {
+        await client.invalidateQueries({ queryKey: watchlistKeys.list });
+      }
     },
     onSuccess: (saved) => {
       const order = saved.map((item) => item.asset_id);
