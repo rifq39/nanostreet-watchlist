@@ -48,14 +48,19 @@ class WatchlistRepository:
             ).fetchone()
         return _row_to_watchlist(row)
 
-    def list(self) -> list[Watchlist]:
+    def list(self, limit: Optional[int] = None, before_id: Optional[int] = None) -> list[Watchlist]:
+        """Newest first. A cursor on id keeps pages stable when a watchlist is deleted."""
         with get_connection() as connection:
             rows = connection.execute(
                 """
                 SELECT id, name, created_at, updated_at
                 FROM watchlists
-                ORDER BY id ASC
-                """
+                WHERE ? IS NULL OR id < ?
+                ORDER BY id DESC
+                LIMIT ?
+                """,
+                # SQLite treats LIMIT -1 as no limit.
+                (before_id, before_id, -1 if limit is None else limit),
             ).fetchall()
         return [_row_to_watchlist(row) for row in rows]
 

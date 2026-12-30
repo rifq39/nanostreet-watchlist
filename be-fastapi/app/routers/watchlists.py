@@ -1,3 +1,5 @@
+from typing import Optional
+
 from fastapi import APIRouter, Depends, Query, status
 
 from app.constants import DEFAULT_VS_CURRENCY
@@ -9,6 +11,7 @@ from app.models.watchlist import (
     WatchlistItem,
     WatchlistItemCreate,
     WatchlistItemsOrder,
+    WatchlistSummary,
     WatchlistUpdate,
 )
 from app.services.watchlist_detail_service import WatchlistDetailService
@@ -25,11 +28,14 @@ def create_watchlist(
     return service.create(payload)
 
 
-@router.get("/watchlists", response_model=list[Watchlist])
+@router.get("/watchlists", response_model=list[WatchlistSummary])
 def list_watchlists(
+    limit: Optional[int] = Query(None, ge=1, le=100, description="Page size. Omit to get every watchlist"),
+    before_id: Optional[int] = Query(None, description="Return watchlists older than this id"),
     service: WatchlistService = Depends(get_watchlist_service),
-) -> list[Watchlist]:
-    return service.list()
+) -> list[WatchlistSummary]:
+    """Watchlists, newest first."""
+    return service.list(limit=limit, before_id=before_id)
 
 
 @router.get("/watchlists/{watchlist_id}", response_model=WatchlistDetail)

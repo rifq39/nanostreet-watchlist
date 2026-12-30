@@ -1,4 +1,4 @@
-from typing import List
+from typing import List, Optional
 
 from fastapi import HTTPException
 
@@ -9,6 +9,7 @@ from app.models.watchlist import (
     WatchlistItem,
     WatchlistItemCreate,
     WatchlistItemsOrder,
+    WatchlistSummary,
     WatchlistUpdate,
 )
 from app.repositories.coingecko import CoinGeckoClient
@@ -35,8 +36,11 @@ class WatchlistService:
             raise HTTPException(status_code=422, detail="Watchlist name is required")
         return self.repository.create(name)
 
-    def list(self) -> list[Watchlist]:
-        return self.repository.list()
+    def list(self, limit: Optional[int] = None, before_id: Optional[int] = None) -> list[WatchlistSummary]:
+        return [
+            WatchlistSummary(**watchlist.model_dump(), items=self.repository.list_items(watchlist.id))
+            for watchlist in self.repository.list(limit=limit, before_id=before_id)
+        ]
 
     def update(self, watchlist_id: int, payload: WatchlistUpdate) -> Watchlist:
         name = payload.name.strip()

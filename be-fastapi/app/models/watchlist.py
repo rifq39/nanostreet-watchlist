@@ -44,6 +44,10 @@ class WatchlistItem(BaseModel):
     created_at: str
 
 
+class WatchlistSummary(Watchlist):
+    items: list[WatchlistItem] = Field(description="Saved items without prices")
+
+
 class WatchlistItemsOrder(BaseModel):
     asset_ids: list[str] = Field(
         ...,
