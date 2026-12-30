@@ -7,6 +7,7 @@ from app.constants import (
     DEFAULT_QUOTES_COUNT,
     DEFAULT_RANGE,
     STOCK_QUOTE_TYPES,
+    YAHOO_SEARCH_RETRY_PARAMS,
 )
 from app.models.asset import Asset, AssetType
 from app.repositories.http import UpstreamError, expect_dict, expect_list, get_json, unexpected_data
@@ -36,16 +37,7 @@ class YahooClient:
 
         for variant in yahoo_query_variants(query):
             try:
-                payload = get_json(
-                    "yahoo",
-                    f"{self.base_url}/v1/finance/search",
-                    params={
-                        "q": variant,
-                        "quotesCount": quotes_count,
-                        "newsCount": news_count,
-                    },
-                )
-                quotes = expect_list("yahoo", payload.get("quotes"))
+                quotes = self._search_quotes(variant, quotes_count, news_count)
                 any_success = True
             except UpstreamError as exc:
                 last_error = exc
@@ -62,6 +54,17 @@ class YahooClient:
         if not any_success and last_error:
             raise last_error
         return assets
+
+    def _search_quotes(self, query: str, quotes_count: int, news_count: int) -> list[Any]:
+        url = f"{self.base_url}/v1/finance/search"
+        params: dict[str, Any] = {"q": query, "quotesCount": quotes_count, "newsCount": news_count}
+        quotes = expect_list("yahoo", get_json("yahoo", url, params=params).get("quotes"))
+        if quotes:
+            return quotes
+        # Yahoo sometimes answers a valid search with an empty list and caches it.
+        # Ask once more with a changed URL so the retry can skip that cached answer.
+        payload = get_json("yahoo", url, params={**params, **YAHOO_SEARCH_RETRY_PARAMS})
+        return expect_list("yahoo", payload.get("quotes"))
 
     def get_asset(self, provider_id: str) -> Asset:
         chart = self.get_chart(provider_id)

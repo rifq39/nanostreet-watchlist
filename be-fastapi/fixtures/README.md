@@ -37,3 +37,11 @@ The search matches loosely. Tether came second, right after Ethereum. The backen
 `GET /coins/ethereum/market_chart?vs_currency=usd&days=2`
 
 Prices come as `[milliseconds, price]` pairs, one per hour, plus a final point at the current time. There is no daily close, so the backend compares the last point with the one closest to 24 hours earlier. It asks for two days so that point is always inside the range.
+
+## `yahoo-search-empty.json`
+
+`GET /v1/finance/search?q=AAPL&quotesCount=10&newsCount=0`
+
+Yahoo answered HTTP 200 with no quotes for AAPL, even though the same search normally returns Apple first. The body looks exactly like a search that really has no matches, and Yahoo's cache can keep it for up to 10 minutes.
+
+So the backend retries an empty search once. The retry adds `listsCount=0`, which changes the URL without changing the quotes. If that is empty too, the search has no stock results. If the retry fails, the response reports a Yahoo error.

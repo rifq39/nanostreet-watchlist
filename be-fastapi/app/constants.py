@@ -23,6 +23,8 @@ MAX_PARALLEL_QUOTES = 8
 
 # Stocks
 STOCK_QUOTE_TYPES = {"EQUITY", "ETF"}
+# We never read Yahoo's lists, so turning them off changes the URL but not the quotes.
+YAHOO_SEARCH_RETRY_PARAMS = {"listsCount": 0}
 # US class shares only (BRK.B, BF.A). Other suffixes such as .L or .TO are
 # Yahoo exchange codes and must keep their dot.
 CLASS_SHARE = re.compile(r"^([A-Z]{1,5})[.-]([ABC])$")
