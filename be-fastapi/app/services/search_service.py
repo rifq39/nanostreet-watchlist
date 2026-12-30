@@ -9,12 +9,19 @@ class SearchService:
         self.yahoo = yahoo
         self.coingecko = coingecko
 
-    def search(self, query: str) -> SearchResponse:
+    def search(
+        self,
+        query: str,
+        quotes_count: int = 10,
+        news_count: int = 0,
+    ) -> SearchResponse:
         results = []
         errors: list[ProviderError] = []
 
         try:
-            results.extend(self.yahoo.search(query))
+            results.extend(
+                self.yahoo.search(query, quotes_count=quotes_count, news_count=news_count)
+            )
         except UpstreamError as exc:
             errors.append(ProviderError(provider=exc.provider, message=exc.message))
 

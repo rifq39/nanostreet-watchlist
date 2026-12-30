@@ -11,6 +11,8 @@ services:
       COINGECKO_BASE_URL: ${COINGECKO_BASE_URL:-https://api.coingecko.com/api/v3}
       DATABASE_PATH: /data/watchlist.db
       CORS_ORIGINS: ${CORS_ORIGINS:-*}
+      HTTP_TIMEOUT_SECONDS: ${HTTP_TIMEOUT_SECONDS:-10}
+      HTTP_USER_AGENT: ${HTTP_USER_AGENT:-Mozilla/5.0 (compatible; NanoStreetWatchlist/0.1)}
     volumes:
       - watchlist-data:/data
 

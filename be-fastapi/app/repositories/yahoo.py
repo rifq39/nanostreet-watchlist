@@ -12,7 +12,12 @@ class YahooClient:
     def __init__(self, base_url: Optional[str] = None):
         self.base_url = (base_url or settings.yahoo_base_url).rstrip("/")
 
-    def search(self, query: str) -> list[Asset]:
+    def search(
+        self,
+        query: str,
+        quotes_count: int = 10,
+        news_count: int = 0,
+    ) -> list[Asset]:
         assets: list[Asset] = []
         seen: set[str] = set()
         last_error: Optional[UpstreamError] = None
@@ -23,7 +28,11 @@ class YahooClient:
                 payload = get_json(
                     "yahoo",
                     f"{self.base_url}/v1/finance/search",
-                    params={"q": variant, "quotesCount": 10, "newsCount": 0},
+                    params={
+                        "q": variant,
+                        "quotesCount": quotes_count,
+                        "newsCount": news_count,
+                    },
                 )
                 any_success = True
             except UpstreamError as exc:
@@ -40,12 +49,17 @@ class YahooClient:
             raise last_error
         return assets
 
-    def get_chart(self, provider_id: str) -> dict[str, Any]:
+    def get_chart(
+        self,
+        provider_id: str,
+        interval: str = "1d",
+        range_: str = "5d",
+    ) -> dict[str, Any]:
         symbol = to_yahoo_symbol(provider_id)
         payload = get_json(
             "yahoo",
             f"{self.base_url}/v8/finance/chart/{symbol}",
-            params={"interval": "1d", "range": "5d"},
+            params={"interval": interval, "range": range_},
         )
         result = ((payload or {}).get("chart") or {}).get("result")
         if not result:

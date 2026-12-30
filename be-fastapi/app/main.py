@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import settings
-from app.routers import health, search
+from app.routers import health, quotes, search
 
 app = FastAPI(
     title="NanoStreet Watchlist API",
@@ -20,3 +20,4 @@ app.add_middleware(
 
 app.include_router(health.router)
 app.include_router(search.router)
+app.include_router(quotes.router)

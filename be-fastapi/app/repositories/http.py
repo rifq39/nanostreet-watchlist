@@ -2,7 +2,7 @@ from typing import Any, Optional
 
 import httpx
 
-USER_AGENT = "Mozilla/5.0 (compatible; NanoStreetWatchlist/0.1)"
+from app.config import settings
 
 
 class UpstreamError(Exception):
@@ -18,8 +18,8 @@ def get_json(provider: str, url: str, params: Optional[dict[str, Any]] = None) -
         response = httpx.get(
             url,
             params=params,
-            headers={"User-Agent": USER_AGENT, "Accept": "application/json"},
-            timeout=10.0,
+            headers={"User-Agent": settings.http_user_agent, "Accept": "application/json"},
+            timeout=settings.http_timeout_seconds,
         )
     except httpx.HTTPError as exc:
         raise UpstreamError(provider, f"{provider} request failed: {exc}") from exc

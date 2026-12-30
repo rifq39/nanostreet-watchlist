@@ -22,12 +22,17 @@ class CoinGeckoClient:
                 assets.append(asset)
         return assets
 
-    def get_market_chart(self, coin_id: str) -> dict[str, Any]:
+    def get_market_chart(
+        self,
+        coin_id: str,
+        vs_currency: str = "usd",
+        days: int = 2,
+    ) -> dict[str, Any]:
         try:
             return get_json(
                 "coingecko",
                 f"{self.base_url}/coins/{coin_id}/market_chart",
-                params={"vs_currency": "usd", "days": 2},
+                params={"vs_currency": vs_currency, "days": days},
             )
         except UpstreamError as exc:
             if exc.status_code == 404:
