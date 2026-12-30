@@ -14,7 +14,7 @@ For stocks I take the latest price from Yahoo `regularMarketPrice`, dated with `
 
 Crypto has no market close on CoinGecko. I use the last `market_chart` price as latest, and the point closest to 24 hours earlier as previous. The percent formula is the same.
 
-This can still confuse someone. A stock “day” follows the last regular session, so a Monday morning price is compared with Friday. Crypto never closes, so a 24-hour move is not the same as a calendar day. After hours the stock price can sit still while the coin keeps moving. If a price is missing I leave it empty. I do not turn it into `0`.
+This can still confuse someone. A stock “day” follows the last regular session, so a Monday morning price is compared with Friday. Crypto never closes, so a 24-hour move is not the same as a calendar day. Sorting by daily change mixes these two kinds of move. Assets with no daily change go last, because they can't be ranked. After hours the stock price can sit still while the coin keeps moving. If a price is missing I leave it empty. I do not turn it into `0`.
 
 ## E2
 
@@ -26,6 +26,6 @@ I used AI, and it assumed searching Yahoo for `BRK.B` would return Berkshire cla
 
 ## Skipped, and next
 
-Search for stocks and crypto works. SQLite is in place, and I can create and list named watchlists. I have not finished watchlist delete, add/remove/reorder, watchlist detail with prices, OpenAPI export, the Expo screens, E1, E2, or the screen recording.
+All the core backend and app requirements are done. I also did E1: a reorder must list exactly the assets that are saved, or the backend rejects it. I skipped E2.
 
-Next I would add delete, then items and reorder, then watchlist detail, including the case where one provider fails. After the app works I would add a short quote cache and measure E2.
+Next I would add a short price cache and measure the upstream requests for E2. CoinGecko rate-limited me while I was testing, and each search page calls both providers again. I would also check the app on real iOS and Android devices, because I tested it in the browser.
