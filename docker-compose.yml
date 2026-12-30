@@ -1,0 +1,14 @@
+services:
+  backend:
+    build: ./be-fastapi
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    environment:
+      YAHOO_BASE_URL: ${YAHOO_BASE_URL:-https://query1.finance.yahoo.com}
+      COINGECKO_BASE_URL: ${COINGECKO_BASE_URL:-https://api.coingecko.com/api/v3}
+      DATABASE_PATH: /data/watchlist.db
+    volumes:
+      - watchlist-data:/data
+
+volumes:
+  watchlist-data:
