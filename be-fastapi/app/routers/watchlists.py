@@ -20,3 +20,11 @@ def list_watchlists(
     service: WatchlistService = Depends(get_watchlist_service),
 ) -> list[Watchlist]:
     return service.list()
+
+
+@router.delete("/watchlists/{watchlist_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_watchlist(
+    watchlist_id: int,
+    service: WatchlistService = Depends(get_watchlist_service),
+) -> None:
+    service.delete(watchlist_id)

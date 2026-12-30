@@ -16,3 +16,8 @@ class WatchlistService:
 
     def list(self) -> list[Watchlist]:
         return self.repository.list()
+
+    def delete(self, watchlist_id: int) -> None:
+        deleted = self.repository.delete(watchlist_id)
+        if not deleted:
+            raise HTTPException(status_code=404, detail="Watchlist not found")

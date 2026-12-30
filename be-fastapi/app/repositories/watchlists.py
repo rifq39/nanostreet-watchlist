@@ -50,3 +50,12 @@ class WatchlistRepository:
                 (watchlist_id,),
             ).fetchone()
         return _row_to_watchlist(row) if row else None
+
+    def delete(self, watchlist_id: int) -> bool:
+        with get_connection() as connection:
+            cursor = connection.execute(
+                "DELETE FROM watchlists WHERE id = ?",
+                (watchlist_id,),
+            )
+            connection.commit()
+            return cursor.rowcount > 0
