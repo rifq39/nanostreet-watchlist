@@ -1,4 +1,4 @@
-.PHONY: install start ios android web generate-api typecheck
+.PHONY: install start ios android web generate-api typecheck test
 
 install:
 	npm ci
@@ -22,3 +22,6 @@ generate-api:
 
 typecheck:
 	npm run typecheck
+
+test:
+	npm test

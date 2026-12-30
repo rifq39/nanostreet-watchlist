@@ -330,6 +330,34 @@ export type WatchlistItemsOrder = {
 };
 
 /**
+ * WatchlistSummary
+ */
+export type WatchlistSummary = {
+    /**
+     * Id
+     */
+    id: number;
+    /**
+     * Name
+     */
+    name: string;
+    /**
+     * Created At
+     */
+    created_at: string;
+    /**
+     * Updated At
+     */
+    updated_at: string;
+    /**
+     * Items
+     *
+     * Saved items without prices
+     */
+    items: Array<WatchlistItem>;
+};
+
+/**
  * WatchlistUpdate
  */
 export type WatchlistUpdate = {
@@ -402,9 +430,31 @@ export type SearchAssetsSearchGetResponse = SearchAssetsSearchGetResponses[keyof
 export type ListWatchlistsWatchlistsGetData = {
     body?: never;
     path?: never;
-    query?: never;
+    query?: {
+        /**
+         * Limit
+         *
+         * Page size. Omit to get every watchlist
+         */
+        limit?: number | null;
+        /**
+         * Before Id
+         *
+         * Return watchlists older than this id
+         */
+        before_id?: number | null;
+    };
     url: '/watchlists';
 };
+
+export type ListWatchlistsWatchlistsGetErrors = {
+    /**
+     * Validation Error
+     */
+    422: HttpValidationError;
+};
+
+export type ListWatchlistsWatchlistsGetError = ListWatchlistsWatchlistsGetErrors[keyof ListWatchlistsWatchlistsGetErrors];
 
 export type ListWatchlistsWatchlistsGetResponses = {
     /**
@@ -412,7 +462,7 @@ export type ListWatchlistsWatchlistsGetResponses = {
      *
      * Successful Response
      */
-    200: Array<Watchlist>;
+    200: Array<WatchlistSummary>;
 };
 
 export type ListWatchlistsWatchlistsGetResponse = ListWatchlistsWatchlistsGetResponses[keyof ListWatchlistsWatchlistsGetResponses];

@@ -15,13 +15,13 @@ export class HttpError extends Error {
 
 type RequestOptions = {
   method?: 'GET' | 'POST' | 'PUT' | 'DELETE';
-  query?: Record<string, string | number | undefined>;
+  query?: Record<string, string | number | null | undefined>;
   body?: unknown;
 };
 
 function buildUrl(path: string, query: RequestOptions['query'] = {}): string {
   const params = Object.entries(query)
-    .filter(([, value]) => value !== undefined)
+    .filter(([, value]) => value != null)
     .map(([key, value]) => `${encodeURIComponent(key)}=${encodeURIComponent(String(value))}`)
     .join('&');
   return `${BASE_URL}${path}${params ? `?${params}` : ''}`;

@@ -1,4 +1,5 @@
 import type {
+  ListWatchlistsWatchlistsGetData,
   SearchAssetsSearchGetData,
   SearchResponse,
   Watchlist,
@@ -7,11 +8,13 @@ import type {
   WatchlistItem,
   WatchlistItemCreate,
   WatchlistItemsOrder,
-} from '../../../data/api/generated';
-import { request } from '../../../infrastructure/http/client';
+  WatchlistSummary,
+} from '@/data/api/generated';
+import { request } from '@/infrastructure/http/client';
 
 export const watchlistApi = {
-  list: () => request<Watchlist[]>('/watchlists'),
+  list: (query?: ListWatchlistsWatchlistsGetData['query']) =>
+    request<WatchlistSummary[]>('/watchlists', { query }),
 
   get: (id: number) => request<WatchlistDetail>(`/watchlists/${id}`),
 
