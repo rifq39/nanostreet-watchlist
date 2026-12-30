@@ -1,3 +1,5 @@
+from typing import List
+
 from fastapi import HTTPException
 
 from app.models.asset import Asset, AssetType, make_asset_id
@@ -48,6 +50,11 @@ class WatchlistService:
         deleted = self.repository.delete(watchlist_id)
         if not deleted:
             raise HTTPException(status_code=404, detail="Watchlist not found")
+
+    def list_items(self, watchlist_id: int) -> List[WatchlistItem]:
+        if self.repository.get(watchlist_id) is None:
+            raise HTTPException(status_code=404, detail="Watchlist not found")
+        return self.repository.list_items(watchlist_id)
 
     def remove_item(self, watchlist_id: int, asset_id: str) -> None:
         if self.repository.get(watchlist_id) is None:

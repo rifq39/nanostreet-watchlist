@@ -30,4 +30,10 @@ class SearchService:
         except UpstreamError as exc:
             errors.append(ProviderError(provider=exc.provider, message=exc.message))
 
+        # Yahoo ranks look-alikes first for queries like BRK.B, so lift exact matches.
+        wanted = query.strip().upper()
+        results.sort(
+            key=lambda asset: wanted not in (asset.symbol.upper(), asset.provider_id.upper())
+        )
+
         return SearchResponse(query=query, results=results, provider_errors=errors)

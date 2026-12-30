@@ -19,7 +19,12 @@ class Watchlist(BaseModel):
 
 
 class WatchlistItemCreate(BaseModel):
-    asset_id: str = Field(..., min_length=3)
+    asset_id: str = Field(
+        ...,
+        min_length=3,
+        description="Asset id from search: '{type}:{provider_id}'",
+        examples=["stock:BRK-B"],
+    )
 
 
 class WatchlistItem(BaseModel):

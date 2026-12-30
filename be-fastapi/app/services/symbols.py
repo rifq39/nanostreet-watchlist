@@ -1,6 +1,8 @@
 import re
 
-CLASS_SHARE = re.compile(r"^([A-Z]{1,5})-([A-Z])$")
+# US class shares only (BRK.B, BF.A). Other suffixes such as .L or .TO are
+# Yahoo exchange codes and must keep their dot.
+CLASS_SHARE = re.compile(r"^([A-Z]{1,5})[.-]([ABC])$")
 
 
 def yahoo_query_variants(query: str) -> list[str]:
@@ -24,7 +26,11 @@ def yahoo_query_variants(query: str) -> list[str]:
 
 
 def to_yahoo_symbol(symbol: str) -> str:
-    return symbol.strip().upper().replace(".", "-")
+    symbol = symbol.strip().upper()
+    match = CLASS_SHARE.match(symbol)
+    if match:
+        return f"{match.group(1)}-{match.group(2)}"
+    return symbol
 
 
 def to_display_symbol(yahoo_symbol: str) -> str:
