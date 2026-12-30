@@ -1,4 +1,5 @@
 import type {
+  GetWatchlistWatchlistsWatchlistIdGetData,
   ListWatchlistsWatchlistsGetData,
   SearchAssetsSearchGetData,
   SearchResponse,
@@ -16,7 +17,10 @@ export const watchlistApi = {
   list: (query?: ListWatchlistsWatchlistsGetData['query']) =>
     request<WatchlistSummary[]>('/watchlists', { query }),
 
-  get: (id: number) => request<WatchlistDetail>(`/watchlists/${id}`),
+  get: (id: number, query?: GetWatchlistWatchlistsWatchlistIdGetData['query']) =>
+    request<WatchlistDetail>(`/watchlists/${id}`, { query }),
+
+  listItems: (id: number) => request<WatchlistItem[]>(`/watchlists/${id}/items`),
 
   create: (name: string) =>
     request<Watchlist>('/watchlists', {
@@ -26,9 +30,9 @@ export const watchlistApi = {
 
   remove: (id: number) => request<void>(`/watchlists/${id}`, { method: 'DELETE' }),
 
-  search: (q: string) =>
+  search: (q: string, page?: Omit<SearchAssetsSearchGetData['query'], 'q'>) =>
     request<SearchResponse>('/search', {
-      query: { q } satisfies SearchAssetsSearchGetData['query'],
+      query: { q, ...page } satisfies SearchAssetsSearchGetData['query'],
     }),
 
   addItem: (id: number, assetId: string) =>

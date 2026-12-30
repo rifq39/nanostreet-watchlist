@@ -4,6 +4,7 @@ import { Pressable, Text } from 'react-native';
 const BUTTON_STYLES = {
   primary: { box: 'bg-teal-600', text: 'text-white', icon: '#ffffff' },
   danger: { box: 'bg-red-600', text: 'text-white', icon: '#ffffff' },
+  secondary: { box: 'border border-slate-300 bg-white', text: 'text-slate-700', icon: '#334155' },
   plain: { box: 'bg-slate-100', text: 'text-slate-700', icon: '#334155' },
 };
 

@@ -1,6 +1,6 @@
 import { Plus } from 'lucide-react-native';
 import { useState } from 'react';
-import { ActivityIndicator, FlatList, Text, TextInput, View } from 'react-native';
+import { FlatList, Text, TextInput, View } from 'react-native';
 import type { WatchlistSummary } from '../../business/models';
 import { WATCHLIST_NAME_MAX_LENGTH, useCreateWatchlist } from '../../business/useCases/createWatchlistUseCase';
 import { useDeleteWatchlist } from '../../business/useCases/deleteWatchlistUseCase';
@@ -12,8 +12,8 @@ import { ErrorBanner } from '../components/ErrorBanner';
 import { ErrorState } from '../components/ErrorState';
 import { Header } from '../components/Header';
 import { LoadingState } from '../components/LoadingState';
+import { LoadMoreFooter } from '../components/LoadMoreFooter';
 import { Screen } from '../components/Screen';
-import { ACCENT } from '../components/theme';
 import { WatchlistCard } from '../components/WatchlistCard';
 import { countLabel, errorMessage } from '../format';
 
@@ -112,14 +112,12 @@ export function WatchlistListScreen() {
               if (hasNextPage && !isFetchingNextPage && !isFetchNextPageError) fetchNextPage();
             }}
             ListFooterComponent={
-              isFetchingNextPage ? (
-                <ActivityIndicator color={ACCENT} className="py-4" />
-              ) : isFetchNextPageError ? (
-                <View className="items-center gap-2 py-2">
-                  <Text className="text-sm text-red-700">Could not load more watchlists</Text>
-                  <Button label="Try again" variant="plain" onPress={() => fetchNextPage()} />
-                </View>
-              ) : undefined
+              <LoadMoreFooter
+                loading={isFetchingNextPage}
+                failed={isFetchNextPageError}
+                noun="watchlists"
+                onRetry={() => fetchNextPage()}
+              />
             }
           />
         </Column>

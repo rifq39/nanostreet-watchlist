@@ -90,6 +90,18 @@ export type ProviderError = {
  */
 export type SearchResponse = {
     /**
+     * Total
+     *
+     * Number of results across all pages
+     */
+    total: number;
+    /**
+     * Next Offset
+     *
+     * Offset of the next page, or null on the last page
+     */
+    next_offset: number | null;
+    /**
      * Query
      */
     query: string;
@@ -173,6 +185,18 @@ export type WatchlistDetail = {
      * Updated At
      */
     updated_at: string;
+    /**
+     * Total
+     *
+     * Number of results across all pages
+     */
+    total: number;
+    /**
+     * Next Offset
+     *
+     * Offset of the next page, or null on the last page
+     */
+    next_offset: number | null;
     /**
      * Items
      */
@@ -330,6 +354,11 @@ export type WatchlistItemsOrder = {
 };
 
 /**
+ * WatchlistSort
+ */
+export type WatchlistSort = 'saved' | 'daily_change';
+
+/**
  * WatchlistSummary
  */
 export type WatchlistSummary = {
@@ -405,6 +434,18 @@ export type SearchAssetsSearchGetData = {
          * Yahoo newsCount
          */
         news_count?: number;
+        /**
+         * Limit
+         *
+         * Page size. Omit to get every result
+         */
+        limit?: number | null;
+        /**
+         * Offset
+         *
+         * Number of results to skip
+         */
+        offset?: number;
     };
     url: '/search';
 };
@@ -537,6 +578,22 @@ export type GetWatchlistWatchlistsWatchlistIdGetData = {
          * Currency for crypto prices
          */
         vs_currency?: string;
+        /**
+         * 'daily_change' puts the highest first and missing values last. The saved order is untouched
+         */
+        sort?: WatchlistSort;
+        /**
+         * Limit
+         *
+         * Page size. Omit to get every result
+         */
+        limit?: number | null;
+        /**
+         * Offset
+         *
+         * Number of results to skip
+         */
+        offset?: number;
     };
     url: '/watchlists/{watchlist_id}';
 };
@@ -597,7 +654,20 @@ export type ListWatchlistItemsWatchlistsWatchlistIdItemsGetData = {
          */
         watchlist_id: number;
     };
-    query?: never;
+    query?: {
+        /**
+         * Limit
+         *
+         * Page size. Omit to get every result
+         */
+        limit?: number | null;
+        /**
+         * Offset
+         *
+         * Number of results to skip
+         */
+        offset?: number;
+    };
     url: '/watchlists/{watchlist_id}/items';
 };
 
