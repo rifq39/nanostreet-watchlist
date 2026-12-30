@@ -122,3 +122,20 @@ def paginate(rows: list, limit: Optional[int], offset: int = 0) -> tuple[list, O
         return rows[offset:], None
     end = offset + limit
     return rows[offset:end], end if end < len(rows) else None
+
+
+def iso_to_unix(value: Any) -> Optional[float]:
+    text = as_text(value)
+    if text is None:
+        return None
+    try:
+        parsed = datetime.fromisoformat(text.replace("Z", "+00:00"))
+        if parsed.tzinfo is None:
+            parsed = parsed.replace(tzinfo=timezone.utc)
+        return as_timestamp(parsed.timestamp())
+    except (ValueError, OverflowError, OSError):
+        return None
+
+
+def chunks(rows: list, size: int) -> list[list]:
+    return [rows[start : start + size] for start in range(0, len(rows), size)]

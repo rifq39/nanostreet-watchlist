@@ -39,3 +39,8 @@ DEFAULT_DAYS = 2
 MAX_PAGE_SIZE = 100
 # Keeps offsets inside SQLite's integer range.
 MAX_OFFSET = 1_000_000
+
+# Upstream load
+YAHOO_BATCH_SIZE = 20  # Yahoo's spark endpoint rejects more than 20 symbols.
+COINGECKO_BATCH_SIZE = 250  # Largest page /coins/markets allows.
+CACHE_MAX_ENTRIES = 1000

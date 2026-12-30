@@ -1,15 +1,13 @@
-from concurrent.futures import ThreadPoolExecutor
-from functools import partial
 from typing import Optional
 
 from fastapi import HTTPException
 
-from app.constants import DEFAULT_VS_CURRENCY, MAX_PARALLEL_QUOTES
+from app.constants import DEFAULT_VS_CURRENCY
 from app.models.search import ProviderError
 from app.models.watchlist import WatchlistDetail, WatchlistDetailItem, WatchlistItem, WatchlistSort
 from app.repositories.http import UpstreamError
 from app.repositories.watchlists import WatchlistRepository
-from app.services.quote_service import QuoteService, daily_change_info
+from app.services.quote_service import QuoteResult, QuoteService, daily_change_info
 from app.utils import paginate
 
 
@@ -47,20 +45,17 @@ class WatchlistDetailService:
         )
 
     def _with_quotes(self, items: list[WatchlistItem], vs_currency: str) -> list[WatchlistDetailItem]:
-        with ThreadPoolExecutor(max_workers=MAX_PARALLEL_QUOTES) as pool:
-            # map() keeps the saved order.
-            return list(pool.map(partial(self._with_quote, vs_currency=vs_currency), items))
+        quotes = self.quotes.get_quotes([item.asset_id for item in items], vs_currency=vs_currency)
+        return [self._with_quote(item, quotes[item.asset_id]) for item in items]
 
-    def _with_quote(self, item: WatchlistItem, vs_currency: str) -> WatchlistDetailItem:
-        try:
-            quote = self.quotes.get_quote(item.asset_id, vs_currency=vs_currency)
-        except UpstreamError as exc:
+    def _with_quote(self, item: WatchlistItem, quote: QuoteResult) -> WatchlistDetailItem:
+        if isinstance(quote, UpstreamError):
             basis, definition = daily_change_info(item.type)
             return WatchlistDetailItem(
                 **item.model_dump(),
                 daily_change_basis=basis,
                 daily_change_definition=definition,
-                error=ProviderError(provider=exc.provider, message=exc.message),
+                error=ProviderError(provider=quote.provider, message=quote.message),
             )
         return WatchlistDetailItem(
             **item.model_dump(),

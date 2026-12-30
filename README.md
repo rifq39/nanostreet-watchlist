@@ -47,6 +47,8 @@ make -C app-expo typecheck
 
 Tests use saved fixtures and mocks, so they never call Yahoo or CoinGecko. Notes on the captured responses are in [be-fastapi/fixtures/README.md](be-fastapi/fixtures/README.md).
 
+To measure upstream load, run `make -C be-fastapi measure`. It opens a watchlist of 20 stocks and 10 coins twice against the real providers and prints the request counts.
+
 ## Regenerate the mobile types
 
 ```sh
@@ -66,6 +68,7 @@ Pass these in front of the backend command, for example `BACKEND_PORT=8001 make 
 | `COINGECKO_BASE_URL` | `https://api.coingecko.com/api/v3` |
 | `BACKEND_PORT` | `8000` |
 | `HTTP_TIMEOUT_SECONDS` | `10` |
+| `CACHE_TTL_SECONDS` | `60` (0 turns the cache off) |
 
 If you change `BACKEND_PORT`, set `EXPO_PUBLIC_API_URL` in `app-expo/.env` to match.
 

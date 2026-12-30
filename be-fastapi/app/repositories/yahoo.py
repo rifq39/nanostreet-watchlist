@@ -101,6 +101,27 @@ class YahooClient:
             raise UpstreamError("yahoo", f"Unknown stock symbol {provider_id}", status_code=404)
         return expect_dict("yahoo", result[0])
 
+    def get_charts(
+        self,
+        provider_ids: list[str],
+        interval: str = DEFAULT_INTERVAL,
+        range_: str = DEFAULT_RANGE,
+    ) -> dict[str, dict[str, Any]]:
+        """Charts for up to 20 symbols in one request. Yahoo leaves out unknown symbols."""
+        payload = get_json(
+            "yahoo",
+            f"{self.base_url}/v7/finance/spark",
+            params={"symbols": ",".join(provider_ids), "range": range_, "interval": interval},
+        )
+        charts = {}
+        for row in expect_list("yahoo", expect_dict("yahoo", payload.get("spark")).get("result")):
+            if not isinstance(row, dict) or not isinstance(row.get("symbol"), str):
+                continue
+            response = row.get("response")
+            if isinstance(response, list) and response and isinstance(response[0], dict):
+                charts[row["symbol"].upper()] = response[0]
+        return charts
+
     def _quote_to_asset(self, quote: dict[str, Any]) -> Optional[Asset]:
         quote_type = str(quote.get("quoteType") or "").upper()
         symbol = quote.get("symbol")
