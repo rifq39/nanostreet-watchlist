@@ -1,7 +1,13 @@
 from fastapi import APIRouter, Depends, status
 
 from app.deps import get_watchlist_service
-from app.models.watchlist import Watchlist, WatchlistCreate, WatchlistUpdate
+from app.models.watchlist import (
+    Watchlist,
+    WatchlistCreate,
+    WatchlistItem,
+    WatchlistItemCreate,
+    WatchlistUpdate,
+)
 from app.services.watchlist_service import WatchlistService
 
 router = APIRouter(tags=["watchlists"])
@@ -37,3 +43,16 @@ def delete_watchlist(
     service: WatchlistService = Depends(get_watchlist_service),
 ) -> None:
     service.delete(watchlist_id)
+
+
+@router.post(
+    "/watchlists/{watchlist_id}/items",
+    response_model=WatchlistItem,
+    status_code=status.HTTP_201_CREATED,
+)
+def add_watchlist_item(
+    watchlist_id: int,
+    payload: WatchlistItemCreate,
+    service: WatchlistService = Depends(get_watchlist_service),
+) -> WatchlistItem:
+    return service.add_item(watchlist_id, payload)

@@ -1,12 +1,30 @@
 from fastapi import HTTPException
 
-from app.models.watchlist import Watchlist, WatchlistCreate, WatchlistUpdate
+from app.models.asset import Asset, AssetType, make_asset_id
+from app.models.watchlist import (
+    Watchlist,
+    WatchlistCreate,
+    WatchlistItem,
+    WatchlistItemCreate,
+    WatchlistUpdate,
+)
+from app.repositories.coingecko import CoinGeckoClient
+from app.repositories.http import UpstreamError
 from app.repositories.watchlists import WatchlistRepository
+from app.repositories.yahoo import YahooClient
+from app.services.asset_id import parse_asset_id
 
 
 class WatchlistService:
-    def __init__(self, repository: WatchlistRepository):
+    def __init__(
+        self,
+        repository: WatchlistRepository,
+        yahoo: YahooClient,
+        coingecko: CoinGeckoClient,
+    ):
         self.repository = repository
+        self.yahoo = yahoo
+        self.coingecko = coingecko
 
     def create(self, payload: WatchlistCreate) -> Watchlist:
         name = payload.name.strip()
@@ -30,3 +48,28 @@ class WatchlistService:
         deleted = self.repository.delete(watchlist_id)
         if not deleted:
             raise HTTPException(status_code=404, detail="Watchlist not found")
+
+    def add_item(self, watchlist_id: int, payload: WatchlistItemCreate) -> WatchlistItem:
+        if self.repository.get(watchlist_id) is None:
+            raise HTTPException(status_code=404, detail="Watchlist not found")
+
+        asset_type, provider_id = parse_asset_id(payload.asset_id)
+        asset_id = make_asset_id(asset_type, provider_id)
+        if self.repository.get_item(watchlist_id, asset_id) is not None:
+            raise HTTPException(status_code=409, detail="Asset is already on this watchlist")
+
+        asset = self._lookup_asset(asset_type, provider_id)
+        try:
+            return self.repository.add_item(watchlist_id, asset)
+        except ValueError as exc:
+            raise HTTPException(status_code=409, detail="Asset is already on this watchlist") from exc
+
+    def _lookup_asset(self, asset_type: AssetType, provider_id: str) -> Asset:
+        try:
+            if asset_type == AssetType.stock:
+                return self.yahoo.get_asset(provider_id)
+            return self.coingecko.get_asset(provider_id)
+        except UpstreamError as exc:
+            status = 404 if exc.status_code == 404 else 502
+            detail = "Unknown asset" if status == 404 else exc.message
+            raise HTTPException(status_code=status, detail=detail) from exc

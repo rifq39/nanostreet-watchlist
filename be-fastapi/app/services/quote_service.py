@@ -8,17 +8,9 @@ from app.models.quote import QuoteResponse
 from app.repositories.coingecko import CoinGeckoClient
 from app.repositories.http import UpstreamError
 from app.repositories.yahoo import YahooClient
+from app.services.asset_id import parse_asset_id
 
 DAY_MS = 24 * 60 * 60 * 1000
-
-
-def parse_asset_id(asset_id: str) -> tuple[AssetType, str]:
-    if ":" not in asset_id:
-        raise HTTPException(status_code=400, detail="Asset id must be '{type}:{provider_id}'")
-    kind, provider_id = asset_id.split(":", 1)
-    if kind not in {AssetType.stock.value, AssetType.crypto.value} or not provider_id:
-        raise HTTPException(status_code=400, detail="Asset id must be '{type}:{provider_id}'")
-    return AssetType(kind), provider_id
 
 
 def _iso_from_unix(timestamp: Optional[float], millis: bool = False) -> Optional[str]:

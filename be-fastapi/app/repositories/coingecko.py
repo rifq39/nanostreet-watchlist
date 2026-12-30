@@ -22,6 +22,28 @@ class CoinGeckoClient:
                 assets.append(asset)
         return assets
 
+    def get_asset(self, coin_id: str) -> Asset:
+        try:
+            payload = get_json(
+                "coingecko",
+                f"{self.base_url}/coins/{coin_id}",
+                params={
+                    "localization": "false",
+                    "tickers": "false",
+                    "market_data": "false",
+                    "community_data": "false",
+                    "developer_data": "false",
+                },
+            )
+        except UpstreamError as exc:
+            if exc.status_code == 404:
+                raise UpstreamError("coingecko", f"Unknown crypto id {coin_id}", status_code=404) from exc
+            raise
+        asset = self._coin_to_asset(payload)
+        if asset is None:
+            raise UpstreamError("coingecko", f"Unknown crypto id {coin_id}", status_code=404)
+        return asset
+
     def get_market_chart(
         self,
         coin_id: str,

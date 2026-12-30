@@ -49,6 +49,20 @@ class YahooClient:
             raise last_error
         return assets
 
+    def get_asset(self, provider_id: str) -> Asset:
+        chart = self.get_chart(provider_id)
+        meta = chart.get("meta") or {}
+        symbol = to_yahoo_symbol(str(meta.get("symbol") or provider_id))
+        name = meta.get("longName") or meta.get("shortName") or symbol
+        return Asset(
+            id=make_asset_id(AssetType.stock, symbol),
+            type=AssetType.stock,
+            symbol=to_display_symbol(symbol),
+            name=str(name),
+            provider_id=symbol,
+            exchange=meta.get("fullExchangeName") or meta.get("exchangeName"),
+        )
+
     def get_chart(
         self,
         provider_id: str,

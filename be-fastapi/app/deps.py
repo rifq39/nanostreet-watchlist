@@ -27,4 +27,8 @@ def get_watchlist_repository() -> WatchlistRepository:
 
 
 def get_watchlist_service() -> WatchlistService:
-    return WatchlistService(get_watchlist_repository())
+    return WatchlistService(
+        get_watchlist_repository(),
+        get_yahoo_client(),
+        get_coingecko_client(),
+    )
