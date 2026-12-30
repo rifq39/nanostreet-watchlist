@@ -1,7 +1,12 @@
+from app.repositories.coingecko import CoinGeckoClient
 from app.repositories.yahoo import YahooClient
 from app.services.search_service import SearchService
 from app.services.symbols import to_display_symbol, yahoo_query_variants
 from tests.conftest import load_fixture
+
+
+def search_service() -> SearchService:
+    return SearchService(YahooClient(), CoinGeckoClient())
 
 
 def test_class_share_display_symbol_uses_dot():
@@ -20,8 +25,12 @@ def test_search_apple_keeps_equities_and_drops_futures(monkeypatch):
         "app.repositories.yahoo.get_json",
         lambda provider, url, params=None: apple,
     )
+    monkeypatch.setattr(
+        "app.repositories.coingecko.get_json",
+        lambda provider, url, params=None: {"coins": []},
+    )
 
-    response = SearchService(YahooClient()).search("apple")
+    response = search_service().search("apple")
     symbols = [item.symbol for item in response.results]
     assert "AAPL" in symbols
     assert "SAAPL=F" not in symbols
@@ -43,8 +52,12 @@ def test_search_brk_dot_b_returns_class_b_share(monkeypatch):
         return {"quotes": []}
 
     monkeypatch.setattr("app.repositories.yahoo.get_json", fake_get_json)
+    monkeypatch.setattr(
+        "app.repositories.coingecko.get_json",
+        lambda provider, url, params=None: {"coins": []},
+    )
 
-    response = SearchService(YahooClient()).search("BRK.B")
+    response = search_service().search("BRK.B")
     berkshire = next(item for item in response.results if item.provider_id == "BRK-B")
     assert berkshire.symbol == "BRK.B"
     assert berkshire.type.value == "stock"
@@ -59,8 +72,12 @@ def test_search_reports_yahoo_failure(monkeypatch):
         raise UpstreamError("yahoo", "yahoo returned HTTP 429", status_code=429)
 
     monkeypatch.setattr("app.repositories.yahoo.get_json", fail_yahoo)
+    monkeypatch.setattr(
+        "app.repositories.coingecko.get_json",
+        lambda provider, url, params=None: {"coins": []},
+    )
 
-    response = SearchService(YahooClient()).search("apple")
+    response = search_service().search("apple")
     assert response.results == []
     assert response.provider_errors[0].provider == "yahoo"
 
@@ -69,6 +86,10 @@ def test_search_endpoint(client, monkeypatch):
     monkeypatch.setattr(
         "app.repositories.yahoo.get_json",
         lambda provider, url, params=None: load_fixture("yahoo-search-apple.json"),
+    )
+    monkeypatch.setattr(
+        "app.repositories.coingecko.get_json",
+        lambda provider, url, params=None: {"coins": []},
     )
     response = client.get("/search", params={"q": "apple"})
     assert response.status_code == 200

@@ -1,0 +1,52 @@
+from typing import Any, Optional
+
+from app.config import settings
+from app.models.asset import Asset, AssetType, make_asset_id
+from app.repositories.http import UpstreamError, get_json
+
+
+class CoinGeckoClient:
+    def __init__(self, base_url: Optional[str] = None):
+        self.base_url = (base_url or settings.coingecko_base_url).rstrip("/")
+
+    def search(self, query: str) -> list[Asset]:
+        payload = get_json(
+            "coingecko",
+            f"{self.base_url}/search",
+            params={"query": query},
+        )
+        assets: list[Asset] = []
+        for coin in payload.get("coins") or []:
+            asset = self._coin_to_asset(coin)
+            if asset:
+                assets.append(asset)
+        return assets
+
+    def get_market_chart(self, coin_id: str) -> dict[str, Any]:
+        try:
+            return get_json(
+                "coingecko",
+                f"{self.base_url}/coins/{coin_id}/market_chart",
+                params={"vs_currency": "usd", "days": 2},
+            )
+        except UpstreamError as exc:
+            if exc.status_code == 404:
+                raise UpstreamError("coingecko", f"Unknown crypto id {coin_id}", status_code=404) from exc
+            raise
+
+    def _coin_to_asset(self, coin: dict[str, Any]) -> Optional[Asset]:
+        coin_id = coin.get("id")
+        symbol = coin.get("symbol")
+        name = coin.get("name")
+        if not coin_id or not symbol or not name:
+            return None
+        rank = coin.get("market_cap_rank")
+        exchange = f"rank {rank}" if rank else None
+        return Asset(
+            id=make_asset_id(AssetType.crypto, str(coin_id)),
+            type=AssetType.crypto,
+            symbol=str(symbol).upper(),
+            name=str(name),
+            provider_id=str(coin_id),
+            exchange=exchange,
+        )

@@ -1,11 +1,13 @@
 from app.models.search import ProviderError, SearchResponse
+from app.repositories.coingecko import CoinGeckoClient
 from app.repositories.http import UpstreamError
 from app.repositories.yahoo import YahooClient
 
 
 class SearchService:
-    def __init__(self, yahoo: YahooClient):
+    def __init__(self, yahoo: YahooClient, coingecko: CoinGeckoClient):
         self.yahoo = yahoo
+        self.coingecko = coingecko
 
     def search(self, query: str) -> SearchResponse:
         results = []
@@ -13,6 +15,11 @@ class SearchService:
 
         try:
             results.extend(self.yahoo.search(query))
+        except UpstreamError as exc:
+            errors.append(ProviderError(provider=exc.provider, message=exc.message))
+
+        try:
+            results.extend(self.coingecko.search(query))
         except UpstreamError as exc:
             errors.append(ProviderError(provider=exc.provider, message=exc.message))
 
