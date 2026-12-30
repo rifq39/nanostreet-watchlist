@@ -1,7 +1,7 @@
 from enum import Enum
 from typing import Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class AssetType(str, Enum):
@@ -10,6 +10,9 @@ class AssetType(str, Enum):
 
 
 class Asset(BaseModel):
+    # Fields with defaults are always sent, so mark them required in the schema.
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
     id: str = Field(description="Stable identity: '{type}:{provider_id}'")
     type: AssetType
     symbol: str = Field(description="Display symbol, e.g. BRK.B")

@@ -1,7 +1,7 @@
 from enum import Enum
 from typing import Optional
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 
 class DailyChangeBasis(str, Enum):
@@ -10,6 +10,9 @@ class DailyChangeBasis(str, Enum):
 
 
 class Quote(BaseModel):
+    # Fields with defaults are always sent, so mark them required in the schema.
+    model_config = ConfigDict(json_schema_serialization_defaults_required=True)
+
     latest_price: Optional[float] = Field(default=None, description="Missing when the provider has no price")
     previous_price: Optional[float] = Field(default=None, description="Missing when the previous price cannot be dated")
     daily_change_percent: Optional[float] = Field(

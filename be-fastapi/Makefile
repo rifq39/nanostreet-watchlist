@@ -3,7 +3,7 @@ SQLITE_WEB_PORT ?= 8083
 DATABASE_FILE ?= nanostreet.db
 DATABASE_PATH ?= /data/nanostreet.db
 
-.PHONY: backend test test-backend up down db db-gui db-migrate db-reset db-shell
+.PHONY: backend test test-backend up down db db-gui db-migrate db-reset db-shell openapi
 
 backend:
 	BACKEND_PORT=$(BACKEND_PORT) docker compose up --build backend
@@ -34,3 +34,8 @@ test:
 	docker compose run --rm --no-deps backend pytest -q
 
 test-backend: test
+
+openapi:
+	docker compose build backend
+	docker compose run --rm --no-deps -T backend python -m app.export_openapi > openapi.json.tmp
+	mv openapi.json.tmp openapi.json
