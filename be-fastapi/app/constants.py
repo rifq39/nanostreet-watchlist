@@ -2,6 +2,7 @@ import re
 from pathlib import Path
 
 # Time
+DAY_SECONDS = 24 * 60 * 60
 HOUR_MS = 60 * 60 * 1000
 DAY_MS = 24 * HOUR_MS
 # A crypto point further than this from the 24h mark is not a fair "daily" comparison.

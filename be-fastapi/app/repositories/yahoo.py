@@ -9,8 +9,14 @@ from app.constants import (
     STOCK_QUOTE_TYPES,
 )
 from app.models.asset import Asset, AssetType
-from app.repositories.http import UpstreamError, get_json
-from app.utils import make_asset_id, to_display_symbol, to_yahoo_symbol, yahoo_query_variants
+from app.repositories.http import UpstreamError, expect_dict, expect_list, get_json, unexpected_data
+from app.utils import (
+    as_text,
+    make_asset_id,
+    to_display_symbol,
+    to_yahoo_symbol,
+    yahoo_query_variants,
+)
 
 
 class YahooClient:
@@ -39,12 +45,15 @@ class YahooClient:
                         "newsCount": news_count,
                     },
                 )
+                quotes = expect_list("yahoo", payload.get("quotes"))
                 any_success = True
             except UpstreamError as exc:
                 last_error = exc
                 continue
 
-            for quote in payload.get("quotes") or []:
+            for quote in quotes:
+                if not isinstance(quote, dict):
+                    continue
                 asset = self._quote_to_asset(quote)
                 if asset and asset.id not in seen:
                     seen.add(asset.id)
@@ -56,7 +65,7 @@ class YahooClient:
 
     def get_asset(self, provider_id: str) -> Asset:
         chart = self.get_chart(provider_id)
-        meta = chart.get("meta") or {}
+        meta = expect_dict("yahoo", chart.get("meta"))
         symbol = to_yahoo_symbol(str(meta.get("symbol") or provider_id))
         name = meta.get("longName") or meta.get("shortName") or symbol
         return Asset(
@@ -65,7 +74,7 @@ class YahooClient:
             symbol=to_display_symbol(symbol),
             name=str(name),
             provider_id=symbol,
-            exchange=meta.get("fullExchangeName") or meta.get("exchangeName"),
+            exchange=as_text(meta.get("fullExchangeName") or meta.get("exchangeName")),
         )
 
     def get_chart(
@@ -80,10 +89,17 @@ class YahooClient:
             f"{self.base_url}/v8/finance/chart/{symbol}",
             params={"interval": interval, "range": range_},
         )
-        result = ((payload or {}).get("chart") or {}).get("result")
+        if "chart" not in payload:
+            raise unexpected_data("yahoo")
+        chart = expect_dict("yahoo", payload.get("chart"))
+        result = expect_list("yahoo", chart.get("result"))
         if not result:
+            error = expect_dict("yahoo", chart.get("error"))
+            if error and error.get("code") != "Not Found":
+                reason = error.get("description") or error.get("code") or "unknown error"
+                raise UpstreamError("yahoo", f"yahoo returned an error: {reason}")
             raise UpstreamError("yahoo", f"Unknown stock symbol {provider_id}", status_code=404)
-        return result[0]
+        return expect_dict("yahoo", result[0])
 
     def _quote_to_asset(self, quote: dict[str, Any]) -> Optional[Asset]:
         quote_type = str(quote.get("quoteType") or "").upper()
@@ -98,5 +114,5 @@ class YahooClient:
             symbol=to_display_symbol(provider_id),
             name=str(name),
             provider_id=provider_id,
-            exchange=quote.get("exchDisp") or quote.get("exchange"),
+            exchange=as_text(quote.get("exchDisp") or quote.get("exchange")),
         )

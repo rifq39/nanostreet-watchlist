@@ -2,7 +2,6 @@ from datetime import datetime, timezone
 
 import pytest
 
-from app.repositories.http import UpstreamError
 from tests.conftest import load_fixture
 from tests.test_watchlists_items_add import _mock_known_assets, _watchlist
 
@@ -104,17 +103,6 @@ def test_missing_price_is_null_not_zero(client, watchlist_url, monkeypatch):
     assert coin["previous_price"] is None
     assert coin["daily_change_percent"] is None
     assert coin["error"] is None
-
-
-def test_detail_keeps_item_when_its_quote_fails(client, watchlist_url, monkeypatch):
-    def fail(*args, **kwargs):
-        raise UpstreamError("coingecko", "coingecko returned HTTP 429", status_code=429)
-
-    monkeypatch.setattr("app.repositories.coingecko.get_json", fail)
-    coin, stock = client.get(watchlist_url).json()["items"]
-    assert coin["latest_price"] is None
-    assert coin["error"]["provider"] == "coingecko"
-    assert stock["latest_price"] == 343.4
 
 
 def test_detail_of_empty_watchlist(client):

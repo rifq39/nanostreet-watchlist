@@ -4,9 +4,9 @@ from functools import partial
 from fastapi import HTTPException
 
 from app.constants import DEFAULT_VS_CURRENCY, MAX_PARALLEL_QUOTES
-from app.models.asset import AssetType
 from app.models.search import ProviderError
 from app.models.watchlist import WatchlistDetail, WatchlistDetailItem, WatchlistItem
+from app.repositories.http import UpstreamError
 from app.repositories.watchlists import WatchlistRepository
 from app.services.quote_service import QuoteService, daily_change_info
 
@@ -30,14 +30,13 @@ class WatchlistDetailService:
     def _with_quote(self, item: WatchlistItem, vs_currency: str) -> WatchlistDetailItem:
         try:
             quote = self.quotes.get_quote(item.asset_id, vs_currency=vs_currency)
-        except HTTPException as exc:
+        except UpstreamError as exc:
             basis, definition = daily_change_info(item.type)
-            provider = "yahoo" if item.type == AssetType.stock else "coingecko"
             return WatchlistDetailItem(
                 **item.model_dump(),
                 daily_change_basis=basis,
                 daily_change_definition=definition,
-                error=ProviderError(provider=provider, message=str(exc.detail)),
+                error=ProviderError(provider=exc.provider, message=exc.message),
             )
         return WatchlistDetailItem(
             **item.model_dump(),

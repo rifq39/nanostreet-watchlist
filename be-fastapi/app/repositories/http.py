@@ -21,7 +21,9 @@ def get_json(provider: str, url: str, params: Optional[dict[str, Any]] = None) -
             headers={"User-Agent": settings.http_user_agent, "Accept": "application/json"},
             timeout=settings.http_timeout_seconds,
         )
-    except httpx.HTTPError as exc:
+    except httpx.TimeoutException as exc:
+        raise UpstreamError(provider, f"{provider} timed out") from exc
+    except (httpx.HTTPError, httpx.InvalidURL) as exc:
         raise UpstreamError(provider, f"{provider} request failed: {exc}") from exc
 
     if response.status_code >= 400:
@@ -32,6 +34,33 @@ def get_json(provider: str, url: str, params: Optional[dict[str, Any]] = None) -
         )
 
     try:
-        return response.json()
+        payload = response.json()
     except ValueError as exc:
         raise UpstreamError(provider, f"{provider} returned invalid JSON") from exc
+
+    # Every endpoint we call answers with a JSON object.
+    if not isinstance(payload, dict):
+        raise unexpected_data(provider)
+    return payload
+
+
+def unexpected_data(provider: str) -> UpstreamError:
+    return UpstreamError(provider, f"{provider} returned unexpected data")
+
+
+def expect_dict(provider: str, value: Any) -> dict[str, Any]:
+    """Missing means empty. Any other wrong shape is a provider failure."""
+    if value is None:
+        return {}
+    if not isinstance(value, dict):
+        raise unexpected_data(provider)
+    return value
+
+
+def expect_list(provider: str, value: Any) -> list[Any]:
+    """Missing means empty. Any other wrong shape is a provider failure."""
+    if value is None:
+        return []
+    if not isinstance(value, list):
+        raise unexpected_data(provider)
+    return value

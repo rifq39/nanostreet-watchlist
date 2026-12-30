@@ -3,7 +3,7 @@ from typing import Any, Optional
 from app.config import settings
 from app.constants import DEFAULT_DAYS, DEFAULT_VS_CURRENCY
 from app.models.asset import Asset, AssetType
-from app.repositories.http import UpstreamError, get_json
+from app.repositories.http import UpstreamError, expect_list, get_json, unexpected_data
 from app.utils import make_asset_id
 
 
@@ -18,7 +18,9 @@ class CoinGeckoClient:
             params={"query": query},
         )
         assets: list[Asset] = []
-        for coin in payload.get("coins") or []:
+        for coin in expect_list("coingecko", payload.get("coins")):
+            if not isinstance(coin, dict):
+                continue
             asset = self._coin_to_asset(coin)
             if asset:
                 assets.append(asset)
@@ -53,7 +55,7 @@ class CoinGeckoClient:
         days: int = DEFAULT_DAYS,
     ) -> dict[str, Any]:
         try:
-            return get_json(
+            payload = get_json(
                 "coingecko",
                 f"{self.base_url}/coins/{coin_id}/market_chart",
                 params={"vs_currency": vs_currency, "days": days},
@@ -62,6 +64,10 @@ class CoinGeckoClient:
             if exc.status_code == 404:
                 raise UpstreamError("coingecko", f"Unknown crypto id {coin_id}", status_code=404) from exc
             raise
+        # CoinGecko can answer 200 with an error body, which has no "prices" key.
+        if "prices" not in payload:
+            raise unexpected_data("coingecko")
+        return payload
 
     def _coin_to_asset(self, coin: dict[str, Any]) -> Optional[Asset]:
         coin_id = coin.get("id")

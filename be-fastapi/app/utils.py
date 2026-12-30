@@ -1,9 +1,10 @@
+import math
 from datetime import datetime, timezone
 from typing import Any, Optional
 
 from fastapi import HTTPException
 
-from app.constants import CLASS_SHARE
+from app.constants import CLASS_SHARE, DAY_SECONDS
 from app.models.asset import AssetType
 
 
@@ -22,16 +23,41 @@ def iso_from_unix(timestamp: Optional[float], millis: bool = False) -> Optional[
 def percent_change(latest: Optional[float], previous: Optional[float]) -> Optional[float]:
     if latest is None or previous is None or previous == 0:
         return None
-    return (latest - previous) / previous * 100
+    return as_float((latest - previous) / previous * 100)
 
 
 def as_float(value: Any) -> Optional[float]:
-    if value is None:
+    # float(False) is 0.0 and float("nan") parses, so both are rejected here.
+    if value is None or isinstance(value, bool):
         return None
     try:
-        return float(value)
-    except (TypeError, ValueError):
+        number = float(value)
+    except (TypeError, ValueError, OverflowError):
         return None
+    return number if math.isfinite(number) else None
+
+
+def as_price(value: Any) -> Optional[float]:
+    # Stocks and coins do not trade at 0, so 0 or less is treated as missing.
+    price = as_float(value)
+    return price if price is not None and price > 0 else None
+
+
+def as_timestamp(value: Any, millis: bool = False) -> Optional[float]:
+    timestamp = as_float(value)
+    if timestamp is None or timestamp <= 0:
+        return None
+    try:
+        # Leave a day of room so shifting into the exchange timezone stays valid.
+        seconds = timestamp / 1000 if millis else timestamp
+        datetime.fromtimestamp(seconds + DAY_SECONDS, tz=timezone.utc)
+    except (OverflowError, OSError, ValueError):
+        return None
+    return timestamp
+
+
+def as_text(value: Any) -> Optional[str]:
+    return value if isinstance(value, str) and value else None
 
 
 # Stock symbols
