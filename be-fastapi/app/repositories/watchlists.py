@@ -1,6 +1,6 @@
 import sqlite3
 from datetime import datetime, timezone
-from typing import Optional
+from typing import List, Optional
 
 from app.models.asset import Asset, AssetType
 from app.models.watchlist import Watchlist, WatchlistItem
@@ -96,6 +96,19 @@ class WatchlistRepository:
             connection.commit()
             return cursor.rowcount > 0
 
+    def list_items(self, watchlist_id: int) -> List[WatchlistItem]:
+        with get_connection() as connection:
+            rows = connection.execute(
+                """
+                SELECT id, watchlist_id, asset_id, asset_type, provider_id, symbol, name, position, created_at
+                FROM watchlist_items
+                WHERE watchlist_id = ?
+                ORDER BY position ASC, id ASC
+                """,
+                (watchlist_id,),
+            ).fetchall()
+        return [_row_to_item(row) for row in rows]
+
     def get_item(self, watchlist_id: int, asset_id: str) -> Optional[WatchlistItem]:
         with get_connection() as connection:
             row = connection.execute(
@@ -154,3 +167,37 @@ class WatchlistRepository:
                 (cursor.lastrowid,),
             ).fetchone()
         return _row_to_item(row)
+
+    def delete_item(self, watchlist_id: int, asset_id: str) -> bool:
+        now = datetime.now(timezone.utc).isoformat()
+        with get_connection() as connection:
+            cursor = connection.execute(
+                """
+                DELETE FROM watchlist_items
+                WHERE watchlist_id = ? AND asset_id = ?
+                """,
+                (watchlist_id, asset_id),
+            )
+            if cursor.rowcount == 0:
+                connection.commit()
+                return False
+            remaining = connection.execute(
+                """
+                SELECT id
+                FROM watchlist_items
+                WHERE watchlist_id = ?
+                ORDER BY position ASC, id ASC
+                """,
+                (watchlist_id,),
+            ).fetchall()
+            for position, row in enumerate(remaining):
+                connection.execute(
+                    "UPDATE watchlist_items SET position = ? WHERE id = ?",
+                    (position, row["id"]),
+                )
+            connection.execute(
+                "UPDATE watchlists SET updated_at = ? WHERE id = ?",
+                (now, watchlist_id),
+            )
+            connection.commit()
+            return True

@@ -56,3 +56,15 @@ def add_watchlist_item(
     service: WatchlistService = Depends(get_watchlist_service),
 ) -> WatchlistItem:
     return service.add_item(watchlist_id, payload)
+
+
+@router.delete(
+    "/watchlists/{watchlist_id}/items/{asset_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
+def remove_watchlist_item(
+    watchlist_id: int,
+    asset_id: str,
+    service: WatchlistService = Depends(get_watchlist_service),
+) -> None:
+    service.remove_item(watchlist_id, asset_id)

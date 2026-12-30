@@ -3,7 +3,7 @@ SQLITE_WEB_PORT ?= 8083
 DATABASE_FILE ?= nanostreet.db
 DATABASE_PATH ?= /data/nanostreet.db
 
-.PHONY: backend test-backend up down db db-gui db-migrate db-reset db-shell
+.PHONY: backend test test-backend up down db db-gui db-migrate db-reset db-shell
 
 backend:
 	BACKEND_PORT=$(BACKEND_PORT) docker compose up --build backend
@@ -29,6 +29,8 @@ db-reset:
 db-shell:
 	docker compose exec -T backend python -c 'import sqlite3; con = sqlite3.connect("$(DATABASE_PATH)"); print("\n\n".join(row[0] for row in con.execute("SELECT sql FROM sqlite_master WHERE sql IS NOT NULL ORDER BY name")))'
 
-test-backend:
+test:
 	docker compose build backend
 	docker compose run --rm --no-deps backend pytest -q
+
+test-backend: test

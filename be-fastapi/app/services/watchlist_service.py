@@ -49,6 +49,15 @@ class WatchlistService:
         if not deleted:
             raise HTTPException(status_code=404, detail="Watchlist not found")
 
+    def remove_item(self, watchlist_id: int, asset_id: str) -> None:
+        if self.repository.get(watchlist_id) is None:
+            raise HTTPException(status_code=404, detail="Watchlist not found")
+        asset_type, provider_id = parse_asset_id(asset_id)
+        normalized_id = make_asset_id(asset_type, provider_id)
+        deleted = self.repository.delete_item(watchlist_id, normalized_id)
+        if not deleted:
+            raise HTTPException(status_code=404, detail="Asset is not on this watchlist")
+
     def add_item(self, watchlist_id: int, payload: WatchlistItemCreate) -> WatchlistItem:
         if self.repository.get(watchlist_id) is None:
             raise HTTPException(status_code=404, detail="Watchlist not found")
