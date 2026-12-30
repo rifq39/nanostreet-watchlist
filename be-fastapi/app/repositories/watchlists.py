@@ -51,6 +51,26 @@ class WatchlistRepository:
             ).fetchone()
         return _row_to_watchlist(row) if row else None
 
+    def update(self, watchlist_id: int, name: str) -> Optional[Watchlist]:
+        now = datetime.now(timezone.utc).isoformat()
+        with get_connection() as connection:
+            cursor = connection.execute(
+                """
+                UPDATE watchlists
+                SET name = ?, updated_at = ?
+                WHERE id = ?
+                """,
+                (name, now, watchlist_id),
+            )
+            connection.commit()
+            if cursor.rowcount == 0:
+                return None
+            row = connection.execute(
+                "SELECT id, name, created_at, updated_at FROM watchlists WHERE id = ?",
+                (watchlist_id,),
+            ).fetchone()
+        return _row_to_watchlist(row)
+
     def delete(self, watchlist_id: int) -> bool:
         with get_connection() as connection:
             cursor = connection.execute(

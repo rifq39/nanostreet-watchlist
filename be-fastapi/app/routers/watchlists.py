@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, status
 
 from app.deps import get_watchlist_service
-from app.models.watchlist import Watchlist, WatchlistCreate
+from app.models.watchlist import Watchlist, WatchlistCreate, WatchlistUpdate
 from app.services.watchlist_service import WatchlistService
 
 router = APIRouter(tags=["watchlists"])
@@ -20,6 +20,15 @@ def list_watchlists(
     service: WatchlistService = Depends(get_watchlist_service),
 ) -> list[Watchlist]:
     return service.list()
+
+
+@router.patch("/watchlists/{watchlist_id}", response_model=Watchlist)
+def update_watchlist(
+    watchlist_id: int,
+    payload: WatchlistUpdate,
+    service: WatchlistService = Depends(get_watchlist_service),
+) -> Watchlist:
+    return service.update(watchlist_id, payload)
 
 
 @router.delete("/watchlists/{watchlist_id}", status_code=status.HTTP_204_NO_CONTENT)
