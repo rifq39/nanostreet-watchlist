@@ -1,0 +1,19 @@
+from app.models.search import ProviderError, SearchResponse
+from app.repositories.http import UpstreamError
+from app.repositories.yahoo import YahooClient
+
+
+class SearchService:
+    def __init__(self, yahoo: YahooClient):
+        self.yahoo = yahoo
+
+    def search(self, query: str) -> SearchResponse:
+        results = []
+        errors: list[ProviderError] = []
+
+        try:
+            results.extend(self.yahoo.search(query))
+        except UpstreamError as exc:
+            errors.append(ProviderError(provider=exc.provider, message=exc.message))
+
+        return SearchResponse(query=query, results=results, provider_errors=errors)

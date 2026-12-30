@@ -8,6 +8,11 @@ __pycache__/
 venv/
 .pytest_cache/
 
+# Env
+.env
+.env.*
+!.env.example
+
 # Local agent files
 .claude/
 **/.claude/

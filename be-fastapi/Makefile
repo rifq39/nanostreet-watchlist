@@ -10,4 +10,5 @@ down:
 	docker compose down
 
 test-backend:
+	docker compose build backend
 	docker compose run --rm --no-deps backend pytest -q
