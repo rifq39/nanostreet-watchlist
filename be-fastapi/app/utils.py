@@ -113,3 +113,12 @@ def parse_asset_id(asset_id: str) -> tuple[AssetType, str]:
     if asset_type == AssetType.stock:
         provider_id = to_yahoo_symbol(provider_id)
     return asset_type, provider_id
+
+
+# Pagination
+def paginate(rows: list, limit: Optional[int], offset: int = 0) -> tuple[list, Optional[int]]:
+    """Return one page of rows and the offset of the next page, if there is one."""
+    if limit is None:
+        return rows[offset:], None
+    end = offset + limit
+    return rows[offset:end], end if end < len(rows) else None

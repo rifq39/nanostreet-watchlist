@@ -101,7 +101,9 @@ class WatchlistRepository:
             connection.commit()
             return cursor.rowcount > 0
 
-    def list_items(self, watchlist_id: int) -> List[WatchlistItem]:
+    def list_items(
+        self, watchlist_id: int, limit: Optional[int] = None, offset: int = 0
+    ) -> List[WatchlistItem]:
         with get_connection() as connection:
             rows = connection.execute(
                 """
@@ -109,8 +111,9 @@ class WatchlistRepository:
                 FROM watchlist_items
                 WHERE watchlist_id = ?
                 ORDER BY position ASC, id ASC
+                LIMIT ? OFFSET ?
                 """,
-                (watchlist_id,),
+                (watchlist_id, -1 if limit is None else limit, offset),
             ).fetchall()
         return [_row_to_item(row) for row in rows]
 

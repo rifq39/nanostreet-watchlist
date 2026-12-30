@@ -34,3 +34,8 @@ DEFAULT_INTERVAL = "1d"
 DEFAULT_RANGE = "5d"
 DEFAULT_VS_CURRENCY = "usd"
 DEFAULT_DAYS = 2
+
+# Pagination
+MAX_PAGE_SIZE = 100
+# Keeps offsets inside SQLite's integer range.
+MAX_OFFSET = 1_000_000

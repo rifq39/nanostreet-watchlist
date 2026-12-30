@@ -1,9 +1,11 @@
+from enum import Enum
 from typing import Optional
 
 from pydantic import BaseModel, Field
 
 from app.constants import WATCHLIST_NAME_MAX_LENGTH
 from app.models.asset import AssetType
+from app.models.pagination import PageInfo
 from app.models.quote import Quote
 from app.models.search import ProviderError
 
@@ -62,5 +64,10 @@ class WatchlistDetailItem(WatchlistItem, Quote):
     )
 
 
-class WatchlistDetail(Watchlist):
+class WatchlistSort(str, Enum):
+    saved = "saved"
+    daily_change = "daily_change"
+
+
+class WatchlistDetail(PageInfo, Watchlist):
     items: list[WatchlistDetailItem]

@@ -56,10 +56,12 @@ class WatchlistService:
         if not deleted:
             raise HTTPException(status_code=404, detail="Watchlist not found")
 
-    def list_items(self, watchlist_id: int) -> List[WatchlistItem]:
+    def list_items(
+        self, watchlist_id: int, limit: Optional[int] = None, offset: int = 0
+    ) -> List[WatchlistItem]:
         if self.repository.get(watchlist_id) is None:
             raise HTTPException(status_code=404, detail="Watchlist not found")
-        return self.repository.list_items(watchlist_id)
+        return self.repository.list_items(watchlist_id, limit=limit, offset=offset)
 
     def reorder_items(
         self, watchlist_id: int, payload: WatchlistItemsOrder

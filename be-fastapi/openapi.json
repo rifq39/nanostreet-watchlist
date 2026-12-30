@@ -74,6 +74,40 @@
               "title": "News Count"
             },
             "description": "Yahoo newsCount"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 100,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Page size. Omit to get every result",
+              "title": "Limit"
+            },
+            "description": "Page size. Omit to get every result"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000000,
+              "minimum": 0,
+              "description": "Number of results to skip",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Number of results to skip"
           }
         ],
         "responses": {
@@ -244,6 +278,51 @@
               "title": "Vs Currency"
             },
             "description": "Currency for crypto prices"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/WatchlistSort",
+              "description": "'daily_change' puts the highest first and missing values last. The saved order is untouched",
+              "default": "saved"
+            },
+            "description": "'daily_change' puts the highest first and missing values last. The saved order is untouched"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 100,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Page size. Omit to get every result",
+              "title": "Limit"
+            },
+            "description": "Page size. Omit to get every result"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000000,
+              "minimum": 0,
+              "description": "Number of results to skip",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Number of results to skip"
           }
         ],
         "responses": {
@@ -419,6 +498,40 @@
               "type": "integer",
               "title": "Watchlist Id"
             }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "maximum": 100,
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "Page size. Omit to get every result",
+              "title": "Limit"
+            },
+            "description": "Page size. Omit to get every result"
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 1000000,
+              "minimum": 0,
+              "description": "Number of results to skip",
+              "default": 0,
+              "title": "Offset"
+            },
+            "description": "Number of results to skip"
           }
         ],
         "responses": {
@@ -666,6 +779,24 @@
       },
       "SearchResponse": {
         "properties": {
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Number of results across all pages",
+            "default": 0
+          },
+          "next_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Offset",
+            "description": "Offset of the next page, or null on the last page"
+          },
           "query": {
             "type": "string",
             "title": "Query"
@@ -688,6 +819,8 @@
         },
         "type": "object",
         "required": [
+          "total",
+          "next_offset",
           "query",
           "results",
           "provider_errors"
@@ -788,6 +921,24 @@
             "type": "string",
             "title": "Updated At"
           },
+          "total": {
+            "type": "integer",
+            "title": "Total",
+            "description": "Number of results across all pages",
+            "default": 0
+          },
+          "next_offset": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Offset",
+            "description": "Offset of the next page, or null on the last page"
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/WatchlistDetailItem"
@@ -802,6 +953,8 @@
           "name",
           "created_at",
           "updated_at",
+          "total",
+          "next_offset",
           "items"
         ],
         "title": "WatchlistDetail"
@@ -1050,6 +1203,14 @@
           "asset_ids"
         ],
         "title": "WatchlistItemsOrder"
+      },
+      "WatchlistSort": {
+        "type": "string",
+        "enum": [
+          "saved",
+          "daily_change"
+        ],
+        "title": "WatchlistSort"
       },
       "WatchlistSummary": {
         "properties": {
